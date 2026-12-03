@@ -21,13 +21,11 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 
 ## Stand
 
-Bijgewerkt: 3 december 2026 · versie 1.46.0 · PWA-Core v1.4.0. Fase 5 van het PWA Improvement Program loopt in [concept-PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Geen nieuwe versie of merge.
+Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0/Core 1.4.0; ontwikkelkandidaat 1.47.0/Core 1.6.0 in [concept-PR #24](https://github.com/Gertjun/Energieverbruik/pull/24).
 
-- [Fase-5-inventarisatie](docs/PWA-FASE-5.md): status van alle 18 werkpakketten, bronbevindingen, afhankelijkheden en synthetisch testbewijs.
-- Op commit `918fe5175899bc9f9acc937c352683da2a2a2af8` slaagde [CI #100](https://github.com/Gertjun/Energieverbruik/actions/runs/47067810251): 148/148 Node, 14/14 Playwright, pin/precache en synthetische prestatiemeting. W39–W44 technisch onderbouwd binnen geteste scope; vergelijkende prestatiemeting en CSV-optimalisatie onafhankelijk groen op #102 (150/150 Node, 14/14 functionele en 4/4 vergelijkende browserproeven). Na akkoord op technische pilotpoort: ontwikkelkandidaat 1.47.0 met Core 1.6.0, syncdetails en mutatietijd; CI #103 groen (152/152 Node, 14/14 functionele en 4/4 vergelijkende browserproeven). Structurele appvalidator en herstel-/syncproeven groen op #104 (157/157 Node, 15/15 functionele en 4/4 vergelijkende browserproeven). Revisiecache aangepast wegens prestatieafwijking; nieuw bewijs vereist. Praktijkgebruik na publicatie, geen acceptatie/merge.
-- Core-upgrade, sync-adoptie en fysieke acceptaties blijven open in afwachting van de pilot. Geen appcode gewijzigd in de inventarisatiestap.
-- SolarEdge-automatisering wacht op de API-sleutel (W7/W8). De bestaande UI-audit (W38) blijft open.
-- Afwijkingen van de gedeelde kern: geen (zie ARCHITECTUUR.md).
+- [CI #108](https://github.com/Gertjun/Energieverbruik/actions/runs/47165173572) op c3424cef95c2a48e746dfd4ce5e832e115ec3404: 159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, pin/precache groen. Meetwaardedigests gelijk; directe render/layout gelijk of sneller. D1: gedocumenteerde prestatieafwijkingen inclusief beperkingen geaccepteerd. Schema 5, opslagprefix en synchronisatiepad behouden.
+- [Fase-5-inventarisatie](docs/PWA-FASE-5.md) bevat historisch bewijs en de actuele acceptatiepoort. Aanvullende echte upgrade-/offline-importproef nog te valideren; fysieke praktijkcontrole na publicatie. Geen merge of publicatie.
+- SolarEdge-automatisering wacht op de API-sleutel (W7/W8); W38 en niet uitgevoerde fysieke controles blijven zichtbaar in de roadmap. Afwijkingen van de gedeelde kern: geen.
 
 ## Wat de app doet
 

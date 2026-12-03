@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -70,6 +72,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -91,6 +95,9 @@ jobs:
           ref: e53c26b3b31afe9b8839636f88f6f8a61bd70283
           path: .perf-baseline
           persist-credentials: false
+      - name: Verify real upgrade and offline import from previous release
+        if: github.head_ref == 'feature/pwa-improvement-phase-5'
+        run: node tests/demo-update.mjs .perf-baseline
       - name: Compare encrypted local import and period interaction
         if: github.head_ref == 'feature/pwa-improvement-phase-5'
         run: npx playwright test --config playwright.performance.config.js
