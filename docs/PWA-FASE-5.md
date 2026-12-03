@@ -7,7 +7,34 @@ Broncontrole op `8d2f227fb05b298599ab2d4829dc7718b5229972` (tree `ea895030a463bb
 Uitgangspunt: [geaccepteerd masterplan](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/MASTER-PLAN.md), [werkpakketmatrix](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/WERKPAKKETTEN.md) en [acceptatiecriteria](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/ACCEPTATIE-EN-RISICOS.md).
 Core v1.6.0 is gepubliceerd en de Template-demo is op de officiële pin technisch getoetst. De Vaste Lasten-pilot [#50](https://github.com/Gertjun/vaste-lasten/pull/50) staat open, HEAD `91f2559f12f27ca8fd735c6b7c7a74d1f9f87811`. De fysieke acceptatie blijft uitgesteld. Energieverbruik blijft op Core v1.4.0, commit `208062143441b96c2587dfef311ea0843618b87c`. WP5.1–5.2 en adoptie van gedeelde UI-helpers volgen de pilotpoort; geen kopie of wijziging van Core-bestanden.
 
-## Werkpakketstatus en resterend bewijs
+## Geactualiseerde werkpakketstatus – na CI #97
+
+[Actions #97](https://github.com/Gertjun/Energieverbruik/actions/runs/47065870746), HEAD `d7c2ec44555f625bfd4f89cd664a15e07ff39a77`: 148/148 Node, 9/9 Playwright, pin/precache groen. De eenmalige uitzondering is vervangen door de tijdelijke CI-afspraak van 3 december 2026 (PR #24); reguliere lokale testpoort hervatten zodra Git-DNS is hersteld. Onderstaande stand gaat vóór de historische inventarisatie.
+
+| WP | Stand en resterende poort |
+|---|---|
+| 5.1 Core | Geblokkeerd op pilot; officiële v1.6.0-pin niet wijzigen vóór poort. |
+| 5.2 Sync | Bestaande contracttests groen; gedeeld syncdetail, mutatietijd, offline/herstel met nieuwe Core na pilot. |
+| 5.3 Rekenkern | 148 tests groen op #97; eindregressie op definitieve pin nodig. |
+| 5.4 Meterstanden | Synthetische importregressie groen; representatief dagbestand W33 fysiek open. |
+| 5.5 Datakwaliteit | Afwijzingen, bronprioriteit, regelnummers, onvolledig rapport getoetst; W27/W33/W34 praktijk. |
+| 5.6 Mobiel | W41 #95; Overzicht/Analyse op 320/390/768/1440, focus/tikvlakken. Invoer/Controle deels #91. Historie en herstel in W43; Instellingen, thema, fysieke zoom en schermlezer nog open. |
+| 5.7 Privacy | Pilotafhankelijk; geen app-eigen duplicatie; plan hieronder behouden. |
+| 5.8 Grafieken | W40 #94 zes renderers en toetsenbord; vergroting/privacymodus na pin; fysieke controle open. |
+| 5.9 Perioden | Jaargrens en dagselectie regressie; uitgebreide tijdnavigatie en W9/W18 nog open. |
+| 5.10 Verbruik/kosten | Dekking, contractwissel en termijnkaart W41 getoetst; W21/W37 praktijk. |
+| 5.11 Tarieven | Synthetische contractwissel; historische tarieven W36/W37 praktijk. |
+| 5.12 Prognoses | W39 #93/#94 rekenkern en jaarprognose-UI; gasprognose-UI in W43; W19/W31 praktijk. |
+| 5.13 Signalen | #91 bron/ernst en focus naar dagdetail; fysiek open. |
+| 5.14 Scenario's | W42 #97 tien nieuwe unit-referenties en batterij-UI; dynamisch/warmtepomp-UI in W43. Klokwisselbeperking blijft. Importopslag bewaart niet alle herkomst van geschatte uurverdelingen; bestaande schema ongewijzigd, geen claim op detectie van alle historische meetgaten. |
+| 5.15 Rapportage | Legacyrapport en afwijzingen getest; W43 terugdraaien/herimport in lokale kluis; praktijk W27/W34. |
+| 5.16 Overzicht | W41 #95 drie desktopindelingen, grafiek/lijst, ontbrekend saldo; fysieke acceptatie open. |
+| 5.17 Prestaties | Nulmeting hieronder; herhaal op finale pin. |
+| 5.18 Acceptatie | W43 aanvullende onafhankelijke regressies; T0–T4 herhalen op definitieve pin, T5 fysiek, T6 alleen met toestemming. |
+
+W43 bevat vier aanvullende browserproeven (dynamisch, warmtepomp, gasprognose en lokale import/ongedaan maken/herimport/offline lock-unlock). Uitsluitend synthetische gegevens; de offlineproef betreft een reeds geladen pagina, geen offline koude start of externe synchronisatie. Geen Core-, schema-, opslag-, pin- of SyncData-wijziging. De proeven zijn syntactisch gecontroleerd maar nog niet in Chromium uitgevoerd. CI blijft primaire technische poort. Geen integrale faseacceptatie.
+
+## Historische inventarisatie (nulmeting, niet de actuele status)
 
 Onderstaande broninventarisatie is geen acceptatieverklaring. «Bestaand» betekent hergebruiken, niet opnieuw bouwen; «technisch bewijs aanwezig» betekent alleen de beschreven scope. Open W-nummers blijven in ROADMAP.md de takenbron.
 
@@ -56,7 +83,7 @@ Voer `node tools/meet-prestaties.mjs` uit vanuit de repository. Op 3 december 20
 
 In een afzonderlijke Chromium-proef (151.0.7922.34, 390 × 844 CSS-px, lokale kluis) duurde de invoer van 175.297 regels tot het getoonde importrapport ongeveer 2,0 seconden. Dat omvat Playwright-aansturing en lokale opslag. Bij tien periodestappen terug in Overzicht, afgewisseld met een stap naar voren, duurde de verwerking en opbouw van de DOM mediaan 4,9 ms en maximaal 5,1 ms. Deze meting sluit browserpaint uit. Externe netwerkverzoeken waren geblokkeerd. Waarden op fysieke apparaten en productiegegevens zijn buiten de meetreeks gehouden.
 
-## Voorbereide W39-kandidaat (nog niet op PR-branch)
+## Historisch bewijs – voorbereiding W39 (vóór branchupdate)
 
 Jaarprognose registreert ontbrekende dagwaarden per grootheid en ontbrekende contractdagen per maand en jaar. Ontbrekende referenties worden niet als nul geschat; alleen volledig gedekte totalen, kosten, grafieken en verwacht saldo worden getoond. Ook Terugleverschaal respecteert ontbrekende dekking. Gasprognose behoudt bekende dagdetails, maar onderdrukt het volledige totaal, band en kosten bij hiaten; geschatte verstreken dagen tellen niet dubbel in de band. Zes gerichte synthetische rekenproeven zijn geslaagd in een geïsoleerde JavaScript-runtime op de gewijzigde bronmodules. Dit is geen Node-suite of Playwright-uitvoering. De volledige lokale tests, pin/precache, browserproeven en onafhankelijke CI op deze kandidaat blijven open. Geen branchupdate zolang de lokale verplichte regressies niet mogelijk zijn.
 
