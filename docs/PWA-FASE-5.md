@@ -1,16 +1,47 @@
 # PWA Improvement Program · Fase 5 Energieverbruik
 
-De fysieke acceptatie van de Vaste Lasten-pilot is uitgesteld. Deze conceptbranch begint bij de zelfstandige controles van de Energieverbruik-import. De Core-pin blijft voor dit werkpakket op 1.4.0. De Core-upgrade blijft gekoppeld aan de pilotacceptatie.
+## Stand en afhankelijkheden · 3 december 2026
 
-| Werkpakket | Uitvoering en bewijs |
-|---|---|
-| WP5.3 | De bestaande analyse-, tarief- en tijdmodules blijven in gebruik. De volledige Node-suite controleert de bestaande rekenregels. |
-| WP5.4 | Het importgedrag voor geldige HomeWizard-metingen blijft intact. De regressie controleert een geldige schrikkeldag en het bestaande signaal voor ontbrekende uren. W33 blijft open voor representatieve dagbestanden. |
-| WP5.5 | De HomeWizard-import wijst onmogelijke kalenderdagen, uren en minuten af vóór aggregatie en telt de regels mee in het bestaande importrapport. Een synthetisch bestand met drie ongeldige regels houdt hetzelfde geldige dagtotaal. Lege CSV-regels beïnvloeden de getoonde regelnummers niet. Bij een bestand zonder geldige metingen toont Invoer hoeveel regels zijn afgewezen en noemt enkele regelnummers. De lokale Chromium-proef controleert beide paden. Overige datakwaliteitscases blijven open. |
-| WP5.15 | In Historie → Controle onderscheidt het importlogboek bestaande meetgegevens van imports waarvoor een rapport is vastgelegd. Een ontbrekend rapport toont geen aantallen of controlestatus. Bestaande herstelopties blijven beschikbaar als de import herstelgegevens heeft. |
-| WP5.13 | Controlemeldingen tonen de ernst in tekst en de bron van de betrokken meetwaarde. Na openen van de datum gaat de toetsenbordfocus naar het dagdetail. De mobiele browserproef controleert een HomeWizard-afwijking en het tikvlak op 320 CSS-px. |
-| WP5.17 | Nulmeting voor HomeWizard-import, opbouw van analysegegevens, maandaggregatie en periodestappen in Overzicht. Zie de meetopstelling hieronder. |
-| WP5.9–5.11 | Referentie met synthetische contractwissel, ontbrekende meetdag en dag zonder contract. Overzicht vermeldt de dekking van de getoonde periode en verklaart een ontbrekend kostentotaal. Tariefregels zijn behouden. W21, W36 en W37 blijven open voor vergelijking met representatieve contractdocumenten en afrekeningen. |
+Broncontrole op `8d2f227fb05b298599ab2d4829dc7718b5229972` (tree `ea895030a463bba74bbc80d42ae6e3601954d5bc`). Concept-PR [#24](https://github.com/Gertjun/Energieverbruik/pull/24), branch `feature/pwa-improvement-phase-5`, doelbranch `main`. [GitHub Actions #91](https://github.com/Gertjun/Energieverbruik/actions/runs/47057632136) is op exact deze HEAD geslaagd: Unit tests, Core-pin, precache en Playwright E2E. Het eerder geregistreerde lokale bewijs is 129 Node-tests; dat is geen nieuwe lokale testrun.
+
+Uitgangspunt: [geaccepteerd masterplan](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/MASTER-PLAN.md), [werkpakketmatrix](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/WERKPAKKETTEN.md) en [acceptatiecriteria](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/ACCEPTATIE-EN-RISICOS.md).
+Core v1.6.0 is gepubliceerd en de Template-demo is op de officiële pin technisch getoetst. De Vaste Lasten-pilot [#50](https://github.com/Gertjun/vaste-lasten/pull/50) staat open, HEAD `91f2559f12f27ca8fd735c6b7c7a74d1f9f87811`. De fysieke acceptatie blijft uitgesteld. Energieverbruik blijft op Core v1.4.0, commit `208062143441b96c2587dfef311ea0843618b87c`. WP5.1–5.2 en adoptie van gedeelde UI-helpers volgen de pilotpoort; geen kopie of wijziging van Core-bestanden.
+
+## Werkpakketstatus en resterend bewijs
+
+Onderstaande broninventarisatie is geen acceptatieverklaring. «Bestaand» betekent hergebruiken, niet opnieuw bouwen; «technisch bewijs aanwezig» betekent alleen de beschreven scope. Open W-nummers blijven in ROADMAP.md de takenbron.
+
+| WP | Reeds aanwezig / bewijs | Resterend werk en poort |
+|---|---|---|
+| WP5.1 Core | Core-pin 1.4.0 en precache groen op #91. | Wacht op pilot; officiële pin, compatibiliteit en regressie. |
+| WP5.2 Sync | Core-shell, vaste IDs, bestaande merge-, vault- en synccontracttests. | Na WP5.1 gedeeld syncdetail, mutatietijd, validator, offline/herstel; geen wijziging van opslagpaden, schema of passkeys. |
+| WP5.3 Rekenkern | Domeinmodules analyse, tarief, tijd en controle; bestaande Node-regressie. | Behouden; eindregressie op gewijzigde app, geen generieke herbouw. |
+| WP5.4 Meterstanden | HomeWizard geldige schrikkeldag, uurhiaten en dagtotalen getoetst; overige importmodules behouden. | W33 representatief dagbestand; W1/W2 blijven lokale uitbreidingen. |
+| WP5.5 Datakwaliteit | Ongeldige kalenderdagen, uren/minuten vóór aggregatie; fysieke CSV-regelnummers na lege regels; volledig afgewezen bestand geeft aantal en voorbeeldregels. Lege gasmetingen blijven buiten de afwijzingen. | Overige grensgevallen en W27/W33/W34; synthetische regressie behouden. |
+| WP5.6 Mobiel | Bestaande responsieve kaarten, tabelwikkels, inklapbare Analyse-keuze (D47), meerdere Overzicht-indelingen; één ontgrendelde controleproef op 320 CSS-px met 44-px-tikvlak. | W38: kerntaken Invoer, Overzicht, Historie, Analyse en Instellingen op 320/390 px, tablet en desktop, 200% en focus; geen afgesneden kernactie. W9/W12/W15/W19/W22–W25 fysiek open. |
+| WP5.7 Privacy | App-rendering in `js/app.js`; apparaatgebonden thema/weergave in `thema.js` en `scherm-instellingen.js`. Geen app-specifieke privacystand gevonden in deze routes. | Gebruik Core-contract na WP5.1; onafhankelijk ontwerp en synthetische testgevallen nu. Verberg huishoudcijfers, grafieken, tooltips, ARIA, formulieren en exportbediening; navigatie en vergrendelen blijven beschikbaar, voorkeur lokaal. Geen privacyclaim over opslag, screenshots of encryptie. |
+| WP5.8 Grafieken | Eigen SVG-renderer `grafiek.js`: staven, stapels, zon, heatmap, punten en jaarlijnen; pointer-/klikbediening en live detailtekst. | W40: gelijkwaardige toetsenbordbediening met zichtbare focus; één logisch tabstop per grafiek, toetsen voor datapunten en nullwaarden, geen honderden tabstops bij heatmap; vergrotingsdialoog en privacy via Core na pinupgrade. W13/W20/W23/W38 fysiek/visueel open. |
+| WP5.9 Perioden | Dag/week/maand/jaar, periodepijlen, uitgesloten perioden; synthetische jaargrens en meetdekking. | W9/W18 fysiek; volledige regressie van tijdnavigatie. |
+| WP5.10 Verbruik/kosten | Bronprioriteit en contractwisselreferentie; opmerking zonder meetwaarde telt niet mee; ontbrekend contract verklaard in Overzicht. | W21/W37 praktijkvergelijking; geen rekenregel wijzigen zonder referentietest. |
+| WP5.11 Tarieven | `tarief.js` contractgeldigheid en tijdvakken; synthetische jaargrens/contractwissel. | W36/W37 historische tarieven en jaarafrekening. |
+| WP5.12 Prognoses | Jaarprognose en gasprognose, herkomst/geschatte waarden, temperatuurbandbreedte en uitleg. Broncontrole toont concrete onvolledigheidsrisico's (W39, hieronder). | Eerst onafhankelijke herstel-/regressiestap: synthetische ontbrekende contracten, geen gas/stroomreferentie, ontbrekende temperatuur, werkelijk nul, volledig gedekte prognose; W19/W31 blijven praktijkcontrole. |
+| WP5.13 Signalen | Ernst en bron in tekst, datumdoorklik en toetsenbordfocus naar dagdetail op 320 CSS-px. | Regressie behouden; fysiek schermlezen en navigatie in WP5.18. |
+| WP5.14 Scenario's | `analyse-watals.js` en `analyse-watals-soorten.js`: batterij, dynamisch contract, warmtepomp en overige scenario's. Uitleg van aannames; zes bestaande tests van hulpfuncties/afwijkingen. | Karakteriseer batterij (nulcapaciteit, rendement, gaten, vermogensgrens), dynamisch (ontbrekende uurprijs, negatieve prijs, ontbrekend contract) en warmtepomp (ontbrekende temperatuur/fit), inclusief gedekte dagen en geen misleidend volledig totaal. W3–W5 niet bouwen binnen dit programma. |
+| WP5.15 Rapportage | Historie → Controle onderscheidt ontbrekend rapport van bestaande meetgegevens; geen verzonnen aantallen/status; behoud beschikbare herstelopties. | W27/W34 historische praktijkcontrole; ongedaan maken en opnieuw importeren in eindregressie. |
+| WP5.16 Overzicht | Bestaande kaarten, grafiek/lijst, perioden en desktopindeling (D44/D45); meetdekking en contractwaarschuwing aanwezig. | Harmoniseer met WP5.6–5.8 zonder kaarten te dupliceren; bron/eenheid/nul versus ontbrekend, lege status en mobiel/desktop. |
+| WP5.17 Prestaties | Synthetische 175.297-regels-import, Node en Chromium-nulmeting; periodestap met DOM-opbouw (zie hieronder). | Herhaal bij finale implementatie/pin; fysieke meting blijft open. |
+| WP5.18 Acceptatie | #91 Unit tests/Playwright/pin/precache groen; startup, ontgrendelde HomeWizard-invoer en controle, legacyrapport en meetdekking. | T0–T4 op exacte eind-HEAD; ontgrendelde routes voor privacy, grafiek, prognoses, scenario's, offline/herstel. T5 iPhone/iPad Safari + PWA, Windows Chrome/Edge, passkeys/terugval door opdrachtgever. Geen T6/merge/publicatie zonder apart akkoord. |
+
+## Gerichte bronbevindingen en volgende technische bundel
+
+- **W39 (WP5.12):** `jaarPrognose` in `analyse.js` geeft in `gemRecent` bij afwezigheid van waarnemingen 0 terug. `kostenDag` in `tarief.js` geeft bij ontbrekend contract een nulresultaat met `contract: false`; de jaarprognose telt `kosten.totaal` op zonder die vlag te verwerken. `analyse-soorten.js` toont kosten en eventueel verwacht saldo als volledig jaartotaal. Dit kan onbekend als nul presenteren. `gasPrognose` in `analyse-gasprognose.js` markeert dagen zonder temperatuur/gas als onbekend, maar toont de som van bekende en geschatte dagen als verwachting voor de gehele periode; `kostenCompleet` kan waar blijven omdat onbekende dagen geen prijscontrole krijgen. Dit zijn bevindingen uit broncontrole, nog geen uitgevoerde regressies. Maak dekking expliciet per grootheid, behoud geldige echte nulwaarden en onderdruk onvolledige volledige prognoses/kosten/saldi; behoud dagdetail en bestaande rekenformules voor volledige gevallen.
+- **W40 (WP5.8):** `grafiek.js` koppelt detailweergave aan `pointerenter`, `pointermove` en `click`, zonder overeenkomstige toetsenbordroute. Bestaande renderer behouden. Test focus, pijltjes, grenzen en ontbrekende waarden in ontgrendelde browserroute. Core v1.6.0 biedt `chartCard` met vergroting en privacymodus; niet kopiëren naar de oude pin.
+- WP5.14: verifieer de bekende scenarioformules met kleine handmatig berekenbare fixtures. Niet automatisch concluderen dat de uitkomsten fout zijn vóór uitvoering.
+- Volgorde: W39 en W40 (onafhankelijke app-logica), daarna gezamenlijke mobiele/Overzicht- en scenarioregressie; gedeelde privacy-/grafiekhelpers en sync na pilotpoort. Fysieke acceptatie blijft open.
+
+## Beperkingen van deze inventarisatie
+
+De lokale uitvoeromgeving kon GitHub niet via Git bereiken (DNS-resolutie van github.com faalde). De GitHub-connector kon de broncode, branch, PR en CI wel lezen. Er is in deze inventarisatie geen nieuwe appcode geschreven of lokaal getest. De ontwikkelafspraken vereisen groene lokale tests vóór een codepush; daarom bevat deze stap uitsluitend documentatie en nieuwe W-nummers. #91 is alleen bewijs voor de broncommit hierboven, niet voor een latere HEAD. Geen SyncData benaderd, geen productiegegevens gebruikt en geen kern-, kluis-, schema-, export-, import- of synchronisatiebestanden gewijzigd.
 
 ## Prestatiemeting (WP5.17)
 

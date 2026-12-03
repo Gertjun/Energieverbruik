@@ -52,4 +52,7 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 - W37 Saldering met tijdvakken is een aanname (zie DECISIONS.md); vergelijken met de volgende jaarafrekening.
 - W38 Bestaande schermen nalopen met de checklist uit `ui-ux-richtlijnen.md` (projectkennis), vooral contrast in licht/donker/Zwart, tekst tot 200% en lege/laad/fout/offline-toestanden; gevonden punten als eigen W-nummers.
 
-Volgende vrije nummer: W39.
+- W39 **Prognoses bij ontbrekende dekking** (WP5.12) — onderscheid gemeten nul en ontbrekende referentiewaarde; controleer ontbrekende contracten en weer-/meetdagen. Toon geen volledig jaar-/maandtotaal, kosten of saldo als de daarvoor vereiste dekking ontbreekt. Voeg synthetische reken- en browserregressies toe; behoud bestaande formules bij volledige dekking en W19/W31 als praktijkcontrole.
+- W40 **Toetsenbordbediening van grafieken** (WP5.8/W38) — bestaande SVG-renderer behouden; bied gelijkwaardige detailbediening met zichtbare focus, logische tabvolgorde en ontbrekende waarden. Test op mobiel en desktop; vergroting en privacymodus via het gedeelde contract na Core-upgrade.
+
+Volgende vrije nummer: W41.

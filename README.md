@@ -21,15 +21,13 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 
 ## Stand
 
-Bijgewerkt: 25 november 2026 · migratie-PR **1.46.0** met PWA-Core v1.4.0; praktijktest nog open. Dit blok wordt aan het eind van elke sessie overschreven.
+Bijgewerkt: 3 december 2026 · versie 1.46.0 · PWA-Core v1.4.0. Fase 5 van het PWA Improvement Program loopt in [concept-PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Geen nieuwe versie of merge.
 
-- De documenten zijn omgezet naar de uniforme opbouw van al Geerts apps: `ARCHITECTUUR.md` is nieuw, de roadmap gebruikt W-nummers, de besluiten D-nummers en `CLAUDE.md` volgt de werkwijze met branch en pull request. Geen nieuwe appversie (alleen documenten).
-- Nieuwe ontwerpregels in de projectkennis: `ui-ux-richtlijnen.md`. ARCHITECTUUR.md verwijst ernaar en noemt de bewuste afwijkingen (D53). Nog niet nagelopen of de bestaande schermen aan de checklist voldoen (ROADMAP W38).
-- PWA-Core v1.3.0 met apparaatkoppeling (PR #10), beveiligde XLSX-import (PR #11) en versie 1.45.5 (PR #12) zijn gemerged. Bij PR #11 slaagden 123 unit tests, de Playwright-test, build en deploy.
-- Praktijktests op echte apparaten na deze versies zijn nog niet vastgelegd; groene tests zijn geen apparaattest.
-- Automatische zonne-opbrengst via SolarEdge doet nog niets: er is nog geen API-sleutel (ROADMAP W7 en W8).
-- PWA-Core v1.4.0: gedeelde QR-koppeling zonder PIN of wachtwoord, bestaande v2-codes blijven ondersteund. De code geeft volledige toegang (Core D25). CI en fysieke acceptatie van deze appupdate nog te bevestigen.
-- Afwijkingen van de gedeelde kern: geen (zie `ARCHITECTUUR.md`).
+- [Fase-5-inventarisatie](docs/PWA-FASE-5.md): status van alle 18 werkpakketten, bronbevindingen, afhankelijkheden en synthetisch testbewijs.
+- Op broncommit `8d2f227fb05b298599ab2d4829dc7718b5229972` slaagde GitHub Actions #91 (unit, browser, pin en precache). De technische import-, controle-, meetdekking- en prestatieverbeteringen zijn voorbereid. Nieuwe prognose- en grafiekbevindingen staan in ROADMAP W39/W40.
+- Core-upgrade, sync-adoptie en fysieke acceptaties blijven open in afwachting van de pilot. Geen appcode gewijzigd in de inventarisatiestap.
+- SolarEdge-automatisering wacht op de API-sleutel (W7/W8). De bestaande UI-audit (W38) blijft open.
+- Afwijkingen van de gedeelde kern: geen (zie ARCHITECTUUR.md).
 
 ## Wat de app doet
 
