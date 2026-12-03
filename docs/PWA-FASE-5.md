@@ -55,3 +55,7 @@ Voer `node tools/meet-prestaties.mjs` uit vanuit de repository. Op 3 december 20
 | Maandreeks berekenen | 1,1 ms | 5,1 ms |
 
 In een afzonderlijke Chromium-proef (151.0.7922.34, 390 × 844 CSS-px, lokale kluis) duurde de invoer van 175.297 regels tot het getoonde importrapport ongeveer 2,0 seconden. Dat omvat Playwright-aansturing en lokale opslag. Bij tien periodestappen terug in Overzicht, afgewisseld met een stap naar voren, duurde de verwerking en opbouw van de DOM mediaan 4,9 ms en maximaal 5,1 ms. Deze meting sluit browserpaint uit. Externe netwerkverzoeken waren geblokkeerd. Waarden op fysieke apparaten en productiegegevens zijn buiten de meetreeks gehouden.
+
+## Voorbereide W39-kandidaat (nog niet op PR-branch)
+
+Jaarprognose registreert ontbrekende dagwaarden per grootheid en ontbrekende contractdagen per maand en jaar. Ontbrekende referenties worden niet als nul geschat; alleen volledig gedekte totalen, kosten, grafieken en verwacht saldo worden getoond. Ook Terugleverschaal respecteert ontbrekende dekking. Gasprognose behoudt bekende dagdetails, maar onderdrukt het volledige totaal, band en kosten bij hiaten; geschatte verstreken dagen tellen niet dubbel in de band. Zes gerichte synthetische rekenproeven zijn geslaagd in een geïsoleerde JavaScript-runtime op de gewijzigde bronmodules. Dit is geen Node-suite of Playwright-uitvoering. De volledige lokale tests, pin/precache, browserproeven en onafhankelijke CI op deze kandidaat blijven open. Geen branchupdate zolang de lokale verplichte regressies niet mogelijk zijn.

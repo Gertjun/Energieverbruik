@@ -129,16 +129,16 @@ const schaalSoort = {
     const nu = reeksen.find((r) => r.jaar === jaar);
     if (!nu) return geenGegevens('Terugleverschaal', 'Nog geen teruglevering bekend in dit jaar.');
     const p = jaarPrognose(a);
-    const verwacht = p.totaal.echt.terug + p.totaal.geschat.terug;
+    const verwacht = p.ontbrekend.terug ? null : p.totaal.echt.terug + p.totaal.geschat.terug;
     const begin = nu.eerste;
     const onvolledig = begin > `${jaar}-01-01`;
-    const status = verwacht > boven ? ['Boven je schaal', 'is-slecht', `${kwh(verwacht - boven)} meer dan de bovengrens`]
+    const status = verwacht == null ? null : verwacht > boven ? ['Boven je schaal', 'is-slecht', `${kwh(verwacht - boven)} meer dan de bovengrens`]
       : verwacht < onder ? ['Onder je schaal', 'is-goed', `${kwh(onder - verwacht)} minder dan de ondergrens: misschien kan een lagere schaal`]
         : ['Binnen je schaal', 'is-goed', `nog ${kwh(boven - verwacht)} ruimte tot de bovengrens`];
     const metC = a.contracten.filter((k) => k.terug?.regeling === 'saldering').sort((x, y) => (x.van < y.van ? 1 : -1))[0];
     const na = contractNaSaldering(a);
     const kostenNu = metC?.terug?.vasteKostenJaar ?? null;
-    const kostenNa = na ? verwacht * (na.terug.kostenPerKwh || 0) : null;
+    const kostenNa = na && verwacht != null ? verwacht * (na.terug.kostenPerKwh || 0) : null;
     const leeg = new Array(366).fill(null);
     const lijn = (v) => leeg.map((_, i) => (i <= 365 ? v : null));
     const grafiek = lijnenGrafiek({
@@ -153,8 +153,8 @@ const schaalSoort = {
       h('p', { class: 'hint' }, `Teruglevering opgeteld vanaf 1 januari, t/m ${fmtDatumKort(a.laatste)}${onvolledig ? ` (gegevens vanaf ${fmtDatumKort(begin)})` : ''}`),
       kpis(
         kpi('Teruggeleverd tot nu', kwh(nu.waarden[dagVanJaar(a.laatste)] ?? nu.totaal), onvolledig ? `vanaf ${fmtDatumKort(begin)}` : `in ${jaar}`),
-        kpi('Verwacht hele jaar', kwh(verwacht), 'met de jaarprognose (rest van het jaar zoals vorig jaar)'),
-        kpi(status[0], `${fmtGetal(onder, 0)}–${fmtGetal(boven, 0)} kWh`, status[2], status[1]),
+        kpi('Verwacht hele jaar', verwacht == null ? '–' : kwh(verwacht), verwacht == null ? 'Onvoldoende terugleveringsgegevens voor een jaarprognose' : 'met de jaarprognose (rest van het jaar zoals vorig jaar)'),
+        status ? kpi(status[0], `${fmtGetal(onder, 0)}–${fmtGetal(boven, 0)} kWh`, status[2], status[1]) : null,
         kostenNu != null ? kpi(`Vaste terugleverkosten ${jaar}`, euro(kostenNu), 'per jaar, bij deze schaal') : null,
         kostenNa != null ? kpi('Terugleverkosten vanaf 2027', euro(kostenNa), `${tarief(na.terug.kostenPerKwh)} per kWh bij ${kwh(verwacht)}; daar staat een vergoeding van ${euro(verwacht * (na.terug.vergoeding || 0))} tegenover`) : null),
       grafiek,

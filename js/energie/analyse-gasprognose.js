@@ -29,7 +29,7 @@ export const SCENARIO_GRADEN = 2;
 export const GASPROGNOSE_STANDAARD = { gpHorizon: 'maand' };
 const HORIZON = [['maand', 'Rest van deze maand'], ['7', 'Komende 7 dagen'], ['14', 'Komende 14 dagen']];
 
-const m3 = (v, d = 0) => `${fmtGetal(v, d)} m³`;
+const m3 = (v, d = 0) => v == null ? '–' : `${fmtGetal(v, d)} m³`;
 const r1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 
 function leesCache(key) { try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; } }
@@ -123,7 +123,7 @@ export function gasPrognose(a, horizon, vandaag, weer) {
   const prijs = (d) => { const c = contractOp(a.contracten, d); return c ? (Number(c.gasLevering) || 0) + (Number(c.gasEb) || 0) : null; };
 
   const dagen = []; const som = { echt: 0, gemist: 0, verwacht: 0, warm: 0, koud: 0, kosten: 0, model: 0 };
-  let kostenCompleet = true;
+  let kostenCompleet = true; let zonderContract = 0;
   for (const d of eachDay(van, tot)) {
     const gas = a.perDag.get(d)?.dag?.gas;
     const verleden = d < vandaag;
@@ -137,13 +137,16 @@ export function gasPrognose(a, horizon, vandaag, weer) {
       dag.gas = fit.voorspel(t); dag.soort = verleden ? 'gemist' : 'verwacht';
       som[dag.soort] += dag.gas;
       // Bandbreedte alleen voor dagen die nog moeten komen; voor gemiste dagen is de temperatuur gemeten.
-      const onzeker = verleden ? 0 : SCENARIO_GRADEN;
-      som.warm += fit.voorspel(t + onzeker); som.koud += fit.voorspel(t - onzeker);
+      if (!verleden) {
+        som.warm += fit.voorspel(t + SCENARIO_GRADEN); som.koud += fit.voorspel(t - SCENARIO_GRADEN);
+      }
     } else {
       dag.gas = null; dag.soort = 'onbekend';
     }
     const p = prijs(d);
-    if (dag.gas != null) { if (p == null) kostenCompleet = false; else som.kosten += dag.gas * p; }
+    if (p == null) zonderContract++;
+    if (dag.gas == null || p == null) kostenCompleet = false;
+    else som.kosten += dag.gas * p;
     dagen.push(dag);
   }
   // Hoe goed de stooklijn deze maand tot nu toe klopte (alleen dagen met gas en temperatuur).
@@ -151,14 +154,16 @@ export function gasPrognose(a, horizon, vandaag, weer) {
   const echtMetModel = metModel.reduce((s, x) => s + x.gas, 0);
   const vj = totaal(a, sameDayLastYear(van), sameDayLastYear(tot));
   const nVerwacht = dagen.filter((x) => x.soort === 'verwacht').length;
+  const onbekend = dagen.filter((x) => x.soort === 'onbekend').length;
+  const onbekendToekomst = dagen.filter((x) => x.soort === 'onbekend' && x.datum >= vandaag).length;
   return {
-    van, tot, fit, sigma, dagen, som, kostenCompleet,
-    totaal: som.echt + som.gemist + som.verwacht,
-    rest: som.gemist + som.verwacht,
-    band: [som.echt + som.gemist + som.warm, som.echt + som.gemist + som.koud],
+    van, tot, fit, sigma, dagen, som, kostenCompleet, zonderContract, onbekend, onbekendToekomst,
+    totaal: onbekend ? null : som.echt + som.gemist + som.verwacht,
+    rest: onbekend ? null : som.gemist + som.verwacht,
+    band: onbekend ? null : [som.echt + som.gemist + som.warm, som.echt + som.gemist + som.koud],
     nVerwacht,
     afwijking: metModel.length >= 3 && som.model > 0 ? { dagen: metModel.length, echt: echtMetModel, model: som.model } : null,
-    vorigJaar: vj.dagenGas >= daysBetween(van, tot) ? vj.gas : null,
+    vorigJaar: vj.dagenGas >= daysBetween(sameDayLastYear(van), sameDayLastYear(tot)) + 1 ? vj.gas : null,
     bronnen: dagen.reduce((o, x) => { if (x.soort !== 'echt' && x.bron) o[x.bron] = (o[x.bron] || 0) + 1; return o; }, {}),
   };
 }
@@ -201,13 +206,13 @@ function kaarten(a, horizon, nu, fout) {
   }
   const maand = horizon === 'maand';
   const titel = maand ? `Gasprognose ${fmtMaand(monthKey(nu))}` : `Gasprognose komende ${horizon} dagen`;
-  const vjCls = p.vorigJaar != null ? (p.totaal > p.vorigJaar * 1.02 ? 'is-slecht' : p.totaal < p.vorigJaar * 0.98 ? 'is-goed' : '') : '';
+  const vjCls = p.totaal != null && p.vorigJaar != null ? (p.totaal > p.vorigJaar * 1.02 ? 'is-slecht' : p.totaal < p.vorigJaar * 0.98 ? 'is-goed' : '') : '';
   const kpis = h('div', { class: 'kpi-raster analyse-kpi' },
-    kpi(maand ? 'Verwacht hele maand' : 'Verwacht', m3(p.totaal), `tussen ${m3(p.band[0])} en ${m3(p.band[1])}`),
+    kpi(maand ? 'Verwacht hele maand' : 'Verwacht', m3(p.totaal), p.band ? `tussen ${m3(p.band[0])} en ${m3(p.band[1])}` : `${p.onbekend} dagen zonder gasgegevens of temperatuurreferentie`),
     maand ? kpi('Al gebruikt', m3(p.som.echt), p.som.gemist > 0.05 ? `+ ${m3(p.som.gemist, 1)} geschat voor dagen zonder gegevens` : `t/m ${fmtDatumKort(addDays(nu, -1))}`) : null,
-    kpi(maand ? 'Nog te gaan' : 'Per dag gemiddeld', maand ? m3(p.som.verwacht) : m3(p.totaal / p.dagen.length, 1), maand ? `${p.nVerwacht} dagen, vanaf vandaag` : `${p.dagen.length} dagen`),
-    p.vorigJaar != null ? kpi('Zelfde dagen vorig jaar', m3(p.vorigJaar), `${p.totaal > p.vorigJaar ? '+' : '−'}${fmtGetal(Math.abs(p.totaal - p.vorigJaar) / (p.vorigJaar || 1) * 100, 0)}% verwacht`, vjCls) : null,
-    p.kostenCompleet ? kpi('Gaskosten (variabel)', euro(p.som.kosten), 'levering + energiebelasting, zonder vaste kosten') : null);
+    kpi(maand ? 'Nog te gaan' : 'Per dag gemiddeld', maand ? m3(p.onbekendToekomst ? null : p.som.verwacht) : m3(p.totaal == null ? null : p.totaal / p.dagen.length, 1), maand ? `${p.nVerwacht} dagen, vanaf vandaag` : `${p.dagen.length} dagen`),
+    p.vorigJaar != null ? kpi('Zelfde dagen vorig jaar', m3(p.vorigJaar), p.totaal != null && p.vorigJaar > 0 ? `${p.totaal > p.vorigJaar ? '+' : '−'}${fmtGetal(Math.abs(p.totaal - p.vorigJaar) / p.vorigJaar * 100, 0)}% verwacht` : 'Geen procentuele vergelijking beschikbaar', vjCls) : null,
+    kpi('Gaskosten (variabel)', p.kostenCompleet ? euro(p.som.kosten) : '–', p.kostenCompleet ? 'levering + energiebelasting, zonder vaste kosten' : 'Onvoldoende gegevens of tariefdekking'));
 
   const korte = p.dagen.map((x) => String(Number(x.datum.slice(8, 10))));
   const grafiek = staafGrafiek({
@@ -230,7 +235,7 @@ function kaarten(a, horizon, nu, fout) {
   const tabel = h('div', { class: 'tabel-wrap' }, h('table', { class: 'tabel tabel-analyse' },
     h('thead', {}, h('tr', {}, h('th', {}, 'Dag'), h('th', { class: 'num' }, 'Temp.'), h('th', { class: 'verberg-smal' }, 'Bron'), h('th', { class: 'num' }, 'Gas (m³)'))),
     h('tbody', {},
-      h('tr', { class: 'jaar-rij' }, h('th', { scope: 'row' }, 'Totaal'), h('td', {}), h('td', { class: 'verberg-smal' }), h('td', { class: 'num' }, fmtGetal(p.totaal, 0))),
+      h('tr', { class: 'jaar-rij' }, h('th', { scope: 'row' }, 'Totaal'), h('td', {}), h('td', { class: 'verberg-smal' }), h('td', { class: 'num' }, p.totaal == null ? '–' : fmtGetal(p.totaal, 0))),
       rijen)));
 
   const opgehaald = v ? new Date(v.opgehaald) : null;
@@ -250,6 +255,7 @@ function kaarten(a, horizon, nu, fout) {
   return kaart(titel,
     fout ? h('p', { class: 'hint' }, `Nieuwe voorspelling ophalen lukte niet (${fout}); de laatst opgehaalde wordt gebruikt.`) : null,
     h('p', { class: 'hint' }, `${fmtDatumKort(p.van)} – ${fmtDatumKort(p.tot)} · gas bekend t/m ${fmtDatumKort(a.laatste)} · ${opgehaaldTekst}`),
+    p.onbekend || p.zonderContract ? h('p', { class: 'hint' }, `Ontbrekende dagen: ${p.onbekend}; dagen zonder contract: ${p.zonderContract}. Een volledig totaal wordt alleen getoond bij voldoende dekking.`) : null,
     kpis, grafiek, tabel,
     h('p', { class: 'hint' }, [
       `De verwachting gebruikt je stooklijn van de laatste 365 dagen (vast ${m3(p.fit.vast, 2)} per dag, stookgrens ${fmtGetal(p.fit.stookgrens, 1)} °C, ${m3(p.fit.k, 2)} per graad kouder; zie Stooklijn) met de gemiddelde dagtemperatuur in Eindhoven. `,
