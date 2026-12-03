@@ -50,3 +50,23 @@ test('Invoer toont HomeWizard-afwijzingen met de regelnummers uit het CSV-bestan
   );
   await expect(rapport).toHaveCount(0);
 });
+
+test('een oudere import zonder rapport toont geen verzonnen aantallen of controles', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const { importRapport } = await import('/js/energie/scherm-controle.js');
+    const voorbeeld = { id: 'legacy', soort: 'excel', bestand: 'synthetisch-oud.xlsx' };
+    const rapport = importRapport(voorbeeld, {}, () => {}, {});
+    const host = document.createElement('section');
+    host.id = 'test-historisch-rapport';
+    host.append(rapport);
+    document.body.prepend(host);
+  });
+  const rapport = page.locator('#test-historisch-rapport');
+  await expect(rapport).toContainText('synthetisch-oud.xlsx');
+  await expect(rapport).toContainText('Voor deze import is geen rapport vastgelegd.');
+  await expect(rapport).toContainText('Voor deze import zijn geen herstelgegevens beschikbaar.');
+  await expect(rapport.locator('.rapport-getallen')).toHaveCount(0);
+  await expect(rapport.getByRole('button', { name: 'Import ongedaan maken' })).toHaveCount(0);
+  await expect(rapport).not.toContainText('Niets overgeslagen');
+});

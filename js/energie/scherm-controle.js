@@ -229,9 +229,10 @@ function steekproefKaart(a, staat, opnieuw) {
 
 function importenKaart(importen, staat, opnieuw, ctx) {
   return kaart('Imports',
+    h('p', { class: 'hint' }, 'Imports met een logboekvermelding staan hieronder, nieuwste eerst. Deze registratie bestaat sinds versie 1.1.0. Oudere meetgegevens blijven onderdeel van de controle.'),
     importen.length
-      ? h('p', { class: 'hint' }, 'Alle keren dat je een bestand hebt ingelezen, nieuwste eerst. Tik op een import voor het rapport. De laatste 10 imports kun je ongedaan maken.')
-      : h('p', { class: 'hint' }, 'Imports vanaf versie 1.1.0 verschijnen hier met een rapport. Gegevens die eerder zijn ingelezen, worden hierboven wel gecontroleerd.'),
+      ? h('p', { class: 'hint' }, 'Open een import voor het rapport en de beschikbare herstelopties.')
+      : h('p', { class: 'hint' }, 'Er zijn geen imports met een logboekvermelding.'),
     importen.map((imp) => h('details', { class: 'import-item', open: staat.openImport === imp.id },
       h('summary', {},
         h('strong', {}, SOORT_NAAM[imp.soort] || imp.soort),
@@ -345,6 +346,13 @@ export function importRapport(imp, staat, opnieuw, ctx, { metLink = false } = {}
     }, 'Import ongedaan maken'));
   } else if (imp.herstelVervallen) {
     actie = h('p', { class: 'hint' }, 'Deze import is niet meer terug te draaien (alleen de laatste 10 imports).');
+  }
+
+  if (!imp.rapport || !Object.keys(r).length) {
+    return h('div', { class: 'import-rapport stack' },
+      imp.bestand ? h('p', { class: 'muted' }, imp.bestand) : null,
+      h('p', { class: 'hint' }, 'Voor deze import is geen rapport vastgelegd. Meetgegevens blijven beschikbaar in Historie en Controle.'),
+      actie || h('p', { class: 'hint' }, 'Voor deze import zijn geen herstelgegevens beschikbaar.'));
   }
 
   return h('div', { class: 'import-rapport stack' },
