@@ -1,0 +1,9 @@
+# PWA Improvement Program · Fase 5 Energieverbruik
+
+De fysieke acceptatie van de Vaste Lasten-pilot is uitgesteld. Deze conceptbranch begint bij de zelfstandige controles van de Energieverbruik-import. De Core-pin blijft voor dit werkpakket op 1.4.0. De Core-upgrade blijft gekoppeld aan de pilotacceptatie.
+
+| Werkpakket | Uitvoering en bewijs |
+|---|---|
+| WP5.3 | De bestaande analyse-, tarief- en tijdmodules blijven in gebruik. De volledige Node-suite controleert de bestaande rekenregels. |
+| WP5.4 | Het importgedrag voor geldige HomeWizard-metingen blijft intact. De regressie controleert een geldige schrikkeldag en het bestaande signaal voor ontbrekende uren. W33 blijft open voor representatieve dagbestanden. |
+| WP5.5 | De HomeWizard-import wijst onmogelijke kalenderdagen, uren en minuten af vóór aggregatie en telt de regels mee in het bestaande importrapport. Een synthetisch bestand met drie ongeldige regels houdt hetzelfde geldige dagtotaal. Browsercontrole van het importrapport en de overige datakwaliteitscases blijven open. |

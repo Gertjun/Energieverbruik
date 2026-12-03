@@ -38,3 +38,30 @@ test('HomeWizard-import weigert een bestand zonder meterstanden', () => {
     /Het bestand is leeg/,
   );
 });
+test('HomeWizard telt ongeldige kalenderdagen, uren en minuten als afwijzing', () => {
+  const csv = [
+    csvMetUurstanden(),
+    '2026-02-29 00:00:00,999,0,0,0',
+    '2026-01-02 24:00:00,999,0,0,0',
+    '2026-01-01 02:60:00,999,0,0,0',
+  ].join('\n');
+  const result = leesHomeWizard(csv);
+  assert.deepEqual(result.ongeldig, {
+    aantal: 3, voorbeelden: ['regel 27', 'regel 28', 'regel 29'],
+  });
+  assert.equal(result.dagen.length, 1);
+  assert.equal(result.dagen[0].afname, 24);
+  assert.deepEqual(result.gatDagen, []);
+});
+
+test('HomeWizard behoudt een geldige schrikkeldag en rapporteert ontbrekende uren', () => {
+  const result = leesHomeWizard([
+    'time,total gas',
+    '2028-02-29 00:00:00,100',
+    '2028-03-01 00:00:00,112',
+  ].join('\n'));
+  assert.equal(result.ongeldig.aantal, 0);
+  assert.equal(result.dagen[0].datum, '2028-02-29');
+  assert.equal(result.dagen[0].gas, 12);
+  assert.deepEqual(result.gatDagen, ['2028-02-29']);
+});

@@ -19,6 +19,14 @@ function getal(s, decimaalKomma) {
   return Number.isFinite(v) ? v : null;
 }
 
+function geldigeTijd(tijd) {
+  if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]) ([01]\d|2[0-3]):[0-5]\d/.test(tijd || '')) {
+    return false;
+  }
+  const datum = tijd.slice(0, 10);
+  return addDays(datum, 0) === datum;
+}
+
 /**
  * Leest de CSV-tekst. Geeft { soort, dagen, onvolledig, gatDagen, vanaf, tot }
  * of gooit een fout met een begrijpelijke melding.
@@ -57,7 +65,7 @@ export function leesHomeWizard(tekst) {
     const regel = regels[nr];
     const v = splitRegel(regel, sep);
     const tijd = v[iTijd];
-    if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(tijd || '')) { fout(nr + 1); continue; }
+    if (!geldigeTijd(tijd)) { fout(nr + 1); continue; }
     const waarden = kolommen.map((groep) => {
       let som = 0;
       for (const i of groep) {
