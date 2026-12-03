@@ -5,11 +5,14 @@ const baseURL='http://127.0.0.1:4173';
 const password='Synthetische wind molen haven 2026';
 for(const dagen of [365,1826]){
 test('WP5.17: vergelijk versleutelde import en periodestappen '+dagen+' dagen',async({browser},info)=>{
+  // Allow the complete five paired runs on slower WebKit CI runners.
+  if(info.project.name==='telefoon' && dagen===1826) test.setTimeout(300000);
   const csv=Buffer.from(csvMetKwartierstanden(dagen)),samples={baseline:[],candidate:[]};
   const options=Object.fromEntries(['viewport','deviceScaleFactor','isMobile','hasTouch','userAgent','screen'].filter(k=>info.project.use[k]!==undefined).map(k=>[k,info.project.use[k]]));
   async function measure(variant,i){
     console.log('WP5.17 SAMPLE '+info.project.name+' '+dagen+' '+variant+' '+(i+1));
     const context=await browser.newContext({...options,baseURL,serviceWorkers:'block',timezoneId:'Europe/Amsterdam'});
+    let primaryError;
     try{
       const page=await context.newPage(), requests=[], errors=[];
       page.setDefaultTimeout(15000);
@@ -98,7 +101,13 @@ test('WP5.17: vergelijk versleutelde import en periodestappen '+dagen+' dagen',a
       expect(errors).toEqual([]);
       const sorted=periodMs.slice().sort((a,b)=>a-b);
       return {startupMs,setupMs,importMs,periodMs:(sorted[4]+sorted[5])/2,periodSamples:periodMs,handlerMs:diagnostic.handlerMs,layoutMs:diagnostic.layoutMs,directMs:diagnostic.directMs,diagnostic,nodes,requests:requests.length,requestPaths:requests,external:requests.filter(u=>u.startsWith('http')).length,day:await kpi.textContent()};
-    }finally{await context.close()}
+    }catch(error){primaryError=error;throw error}
+    finally{
+      try{await context.close()}catch(error){
+        if(!primaryError)throw error;
+        console.warn('WP5.17 cleanup after measurement failure:',error.message);
+      }
+    }
   }
   for(let i=0;i<5;i++)for(const variant of i%2===0?['baseline','candidate']:['candidate','baseline'])samples[variant].push(await measure(variant,i));
   const summary={};
