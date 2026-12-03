@@ -1,6 +1,8 @@
 // =============================================================
 //  App-configuratie — PAS DIT AAN PER APP
 // =============================================================
+import { validatePayload } from './energie/payload-validation.js';
+
 export const APP = {
   name: 'Energieverbruik',
 
@@ -9,6 +11,7 @@ export const APP = {
   version: '1.47.0',
   coreVersion: '1.6.0',
   syncDetails: true,
+  validatePayload,
 
   // UNIEK PER APP. Alle GitHub Pages-sites onder <gebruiker>.github.io
   // delen dezelfde origin en dus dezelfde localStorage. Zonder unieke

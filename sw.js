@@ -26,6 +26,7 @@ const PRECACHE = [
   './js/energie/tijd.js',
   './js/energie/tarief.js',
   './js/energie/model.js',
+  './js/energie/payload-validation.js',
   './js/energie/ui.js',
   './js/energie/grafiek.js',
   './js/energie/weer.js',

@@ -170,3 +170,7 @@ Back-up en export (CSV, JSON) gaan altijd via `saveFile(naam, inhoud, type)` uit
 - `npm install` en dan `npm run test:unit` (unit- en contracttests), `npm run test:e2e` (Playwright: de app start zonder fouten), `node tools/pin.mjs verify` en `node tools/precache.mjs`. Dezelfde stappen draaien op GitHub bij elke pull request (`.github/workflows/test.yml`).
 - Lokaal bekijken: `python3 -m http.server 8080` en open `http://localhost:8080`.
 - Groene tests zijn geen apparaattest: zie CLAUDE.md voor wat je daarnaast met de hand controleert.
+
+### Appvalidator (EA-06)
+
+Opt-in via APP.validatePayload. Structurele vorm van bekende energiecollecties en records vóór Core-opslag/ontgrendeling; oude schema's en minimale tombstones behouden. Datakwaliteitsmeldingen blijven los van de opslaggrens; geen automatische correctie of afwijzing van negatieve numerieke meetwaarden. Core bewaakt toekomstige schema's. Ongeldige lokale payload blijft versleuteld en vergrendeld; herstelkopie uitsluitend na geldig wachtwoord. Zie docs/PWA-FASE-5.md voor bewijs en beperkingen.
