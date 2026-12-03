@@ -21,10 +21,8 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 
 ## Stand
 
-Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0/Core 1.4.0; ontwikkelkandidaat 1.47.0/Core 1.6.0 in [concept-PR #24](https://github.com/Gertjun/Energieverbruik/pull/24).
+Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0/Core 1.4.0; ontwikkelkandidaat 1.47.0/Core 1.6.0 in [PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Technisch gevalideerde broncommit `763fa7a6ce7dd86882f13e050bd7cbc7fc065297`: [CI #111](https://github.com/Gertjun/Energieverbruik/actions/runs/47200014530) groen (159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, echte upgrade/offline import, pin/precache). [Portfolio-compatibiliteit #3](https://github.com/Gertjun/PWA-Core/actions/runs/47211374216) geslaagd op dezelfde broncommit. Schema 5, opslagprefix en synchronisatiepad behouden. D1/D3: gedocumenteerde prestatieafwijkingen inclusief beperkingen geaccepteerd; geen universele snelheidsclaim. Fysieke praktijkcontrole na publicatie; geen merge, formele kandidaatacceptatie of publicatie. Zie [fasebewijs](docs/PWA-FASE-5.md).
 
-- [CI #108](https://github.com/Gertjun/Energieverbruik/actions/runs/47165173572) op c3424cef95c2a48e746dfd4ce5e832e115ec3404: 159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, pin/precache groen. Meetwaardedigests gelijk; directe render/layout gelijk of sneller. D1: gedocumenteerde prestatieafwijkingen inclusief beperkingen geaccepteerd. Schema 5, opslagprefix en synchronisatiepad behouden.
-- [Fase-5-inventarisatie](docs/PWA-FASE-5.md) bevat historisch bewijs en de actuele acceptatiepoort. Aanvullende echte upgrade-/offline-importproef nog te valideren; fysieke praktijkcontrole na publicatie. Geen merge of publicatie.
 - SolarEdge-automatisering wacht op de API-sleutel (W7/W8); W38 en niet uitgevoerde fysieke controles blijven zichtbaar in de roadmap. Afwijkingen van de gedeelde kern: geen.
 
 ## Wat de app doet

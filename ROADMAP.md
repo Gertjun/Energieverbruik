@@ -3,7 +3,7 @@
 > **Dit bestand (toekomst):** alles wat nog moet of kan gebeuren: wensen, acties en controles voor Geert, en technische aandachtspunten. Het is de enige takenlijst.
 > **Niet hier:** wat al gebouwd is → [`CHANGELOG.md`](CHANGELOG.md); waarom → [`DECISIONS.md`](DECISIONS.md); de stand van nu → [`README.md`](README.md); hoe het in elkaar zit → [`ARCHITECTUUR.md`](ARCHITECTUUR.md).
 
-Bijgewerkt: 20 november 2026 · versie 1.45.5
+Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0 · kandidaat 1.47.0 (niet gepubliceerd)
 
 Elk punt houdt zijn vaste W-nummer (W1, W2, …); een nummer wordt nooit opnieuw gebruikt. Is een punt klaar, dan haal je het hier weg (bij een nieuwe functie zet je het nummer in de changelog bij de versie).
 
