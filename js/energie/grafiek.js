@@ -14,6 +14,48 @@ function s(tag, attrs = {}, ...kids) {
   return el;
 }
 
+/** Eén tabstop per grafiek; gedeelde selectie voor muis, aanraking en toetsenbord. */
+export function grafiekStap(index, toets, aantal, kolommen = 1) {
+  if (!aantal) return null;
+  switch (toets) {
+    case 'Home': return 0;
+    case 'End': return aantal - 1;
+    case 'ArrowLeft': return Math.max(0, index - 1);
+    case 'ArrowRight': return Math.min(aantal - 1, index + 1);
+    case 'ArrowUp': return index >= kolommen ? index - kolommen : index;
+    case 'ArrowDown': return index + kolommen < aantal ? index + kolommen : index;
+    default: return null;
+  }
+}
+
+function grafiekBediening(svg, aantal, toon, kolommen = 1) {
+  let index = 0;
+  const kies = (i) => {
+    if (i < 0 || i >= aantal) return;
+    index = i; toon(i);
+  };
+  const koppel = (el, i) => {
+    el.addEventListener('pointerenter', () => kies(i));
+    el.addEventListener('click', () => kies(i));
+  };
+  const omhul = (cls, info, legenda) => {
+    if (!aantal) return h('div', { class: cls }, info, svg, legenda);
+    const uitleg = 'Gebruik de pijltjestoetsen om waarden te bekijken, Home en End voor de eerste en laatste waarde.';
+    return h('div', {
+      class: cls + ' grafiek-bedienbaar', role: 'group', tabindex: 0,
+      'aria-label': svg.getAttribute('aria-label') + '. ' + uitleg,
+      onFocus: () => kies(index),
+      onKeydown: (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const volgende = grafiekStap(index, e.key, aantal, kolommen);
+        if (volgende == null) return;
+        e.preventDefault(); kies(volgende);
+      },
+    }, info, svg, legenda);
+  };
+  return { kies, koppel, omhul };
+}
+
 /**
  * Breedte van de grafiek in SVG-eenheden. Gelijk aan de echte breedte op het scherm, zodat de tekst
  * op elk apparaat even groot blijft. `breedte` = de ruimte die de grafiek krijgt (bijv. een halve kolom);
@@ -198,11 +240,11 @@ export function staafGrafiek({ labels, korteLabels = labels, waarden, vergelijk 
   }
   if (gemToen != null) svg.append(gemLijn(L, W - R, gemY(gemToen), 'g-gem-vergelijk'));
   if (gemNu != null) svg.append(gemLijn(L, W - R, gemY(gemNu), 'g-gem-staaf'));
+  const bediening = grafiekBediening(svg, n, toon);
   // Vlakken om aan te tikken als laatste, zodat ze boven de lijnen liggen.
   for (let i = 0; i < n; i++) {
     const hit = s('rect', { x: L + slot * i, y: T, width: slot, height: H - T - B, class: 'g-hit' });
-    hit.addEventListener('pointerenter', () => toon(i));
-    hit.addEventListener('click', () => toon(i));
+    bediening.koppel(hit, i);
     svg.append(hit);
   }
 
@@ -215,7 +257,7 @@ export function staafGrafiek({ labels, korteLabels = labels, waarden, vergelijk 
       gemToen != null ? h('span', {}, h('i', { class: 'leg-gem leg-gem-vergelijk' }), gemTekst(gemToen)) : null,
       lijn ? h('span', {}, h('i', { class: 'leg-lijn' }), `${lijn.naam} (as rechts)`) : null)
     : null;
-  return h('div', { class: kleurKlassen(soort, vergelijkSoort, lijn?.soort) }, info, svg, legenda);
+  return bediening.omhul(kleurKlassen(soort, vergelijkSoort, lijn?.soort), info, legenda);
 }
 
 /**
@@ -277,10 +319,10 @@ export function stapelGrafiek({ labels, korteLabels = labels, delen, fmt, markee
       + ` · ${totaalNaam} ${fmt(tot)}`;
     svg.querySelectorAll('.g-hit').forEach((el, j) => el.classList.toggle('is-actief', j === i));
   };
+  const bediening = grafiekBediening(svg, n, toon);
   for (let i = 0; i < n; i++) {
     const hit = s('rect', { x: L + slot * i, y: T, width: slot, height: H - T - B, class: 'g-hit' });
-    hit.addEventListener('pointerenter', () => toon(i));
-    hit.addEventListener('click', () => toon(i));
+    bediening.koppel(hit, i);
     svg.append(hit);
   }
   // Legenda met het totaal per deel over alle kolommen en het aandeel daarvan.
@@ -288,7 +330,7 @@ export function stapelGrafiek({ labels, korteLabels = labels, delen, fmt, markee
   const somTot = som.reduce((a, b) => a + b, 0);
   const legenda = h('div', { class: 'grafiek-legenda' },
     delen.map((d, j) => h('span', {}, h('i', { class: `leg-deel-${d.soort}` }), `${d.naam} ${fmt(som[j])}${aandeel(som[j], somTot, som)}`)));
-  return h('div', { class: 'grafiek' }, info, svg, legenda);
+  return bediening.omhul('grafiek', info, legenda);
 }
 
 /** Kolom met afgeronde bovenkant (alleen positieve waarden). */
@@ -356,6 +398,8 @@ export function zonGrafiek({ labels, korteLabels, reeksen, fmtKwh, fmtPct, fmtAs
     : [];
   for (const g of gems) svg.append(gemLijn(L, W - R, y(Math.min(maxV, g.v)), `g-zon-${g.r.kleur}`));
   const info = h('p', { class: 'grafiek-info', 'aria-live': 'polite' }, ' ');
+  const selecties = [];
+  const bediening = grafiekBediening(svg, n, (i) => selecties[i]());
   const stap = n <= 8 ? 1 : Math.max(1, Math.ceil(n / (W < 500 ? 6 : 12)));
   for (let i = 0; i < n; i++) {
     if (i % stap === 0 || i === n - 1) svg.append(s('text', { x: L + slot * i + slot / 2, y: H - 8, class: 'g-as', 'text-anchor': 'middle' }, korteLabels[i]));
@@ -370,8 +414,8 @@ export function zonGrafiek({ labels, korteLabels, reeksen, fmtKwh, fmtPct, fmtAs
       info.textContent = `${labels[i]} · ${delen.join(' · ')}`;
       svg.querySelectorAll('.g-hit').forEach((el, j) => el.classList.toggle('is-actief', j === i));
     };
-    hit.addEventListener('pointerenter', toon);
-    hit.addEventListener('click', toon);
+    selecties.push(toon);
+    bediening.koppel(hit, i);
     svg.append(hit);
   }
   // Legenda alleen voor de gemiddelden (de jaren staan al op de knoppen boven de grafiek).
@@ -379,7 +423,7 @@ export function zonGrafiek({ labels, korteLabels, reeksen, fmtKwh, fmtPct, fmtAs
     ? h('div', { class: 'grafiek-legenda' }, [...gems].reverse().map((g) => h('span', { class: `g-zon-${g.r.kleur}` },
       h('i', { class: 'leg-gem leg-gem-zon' }), `${gems.length > 1 ? `${g.r.naam} ` : ''}gemiddeld ${fmtKwh(g.v)}`)))
     : null;
-  return h('div', { class: 'grafiek' }, info, svg, legenda);
+  return bediening.omhul('grafiek', info, legenda);
 }
 
 /** Klassieke stoplichtkleuren voor de heatmap: groen (gewenst) → geel → oranje → rood (ongewenst). */
@@ -423,25 +467,32 @@ export function heatmap({ rijen, fmt, deelbaar = false, hoogIsGoed = false, bree
   };
 
   const info = h('p', { class: 'grafiek-info', 'aria-live': 'polite' }, ' ');
+  const selecties = [];
+  const bediening = grafiekBediening(svg, rijen.length * 24, (i) => selecties[i](), 24);
+  let actief = null;
+  const kiesCel = (rect, r, uur, v) => {
+    info.textContent = `${r.label}, ${String(uur).padStart(2, '0')}:00–${String((uur + 1) % 24).padStart(2, '0')}:00: ${v == null ? 'geen gegevens' : fmt(v) + ' per uur (gemiddeld)'}`;
+    actief?.classList.remove('is-actief');
+    rect.classList.add('is-actief'); actief = rect;
+  };
   const labelStap = Math.max(1, Math.ceil(14 / rh));
   rijen.forEach((r, i) => {
     const y = T + i * rh;
     if (i % labelStap === 0) svg.append(s('text', { x: L - 6, y: y + Math.min(rh, 12) - 1, class: 'g-as', 'text-anchor': 'end' }, r.kort));
     if (!r.waarden) {
-      svg.append(s('rect', { x: L, y, width: cel * 24, height: rh - 1, class: 'hm-leeg' }));
+      const leeg = s('rect', { x: L, y, width: cel * 24, height: Math.max(1, rh - 1), class: 'hm-leeg' });
+      for (let uur = 0; uur < 24; uur++) selecties.push(() => kiesCel(leeg, r, uur, null));
+      bediening.koppel(leeg, i * 24);
+      svg.append(leeg);
       return;
     }
-    r.waarden.forEach((v, uur) => {
+    Array.from({ length: 24 }, (_, uur) => r.waarden[uur]).forEach((v, uur) => {
       const rect = s('rect', { x: L + uur * cel, y, width: Math.max(1, cel - 1), height: Math.max(1, rh - 1), rx: 1.5, class: 'hm-cel' });
       // Via CSSOM, niet als style-attribuut: de Content-Security-Policy staat geen inline stijlen toe.
-      rect.style.fill = kleur(v);
-      const toon = () => {
-        info.textContent = `${r.label}, ${String(uur).padStart(2, '0')}:00–${String((uur + 1) % 24).padStart(2, '0')}:00: ${fmt(v)} per uur (gemiddeld)`;
-        svg.querySelectorAll('.hm-cel.is-actief').forEach((el) => el.classList.remove('is-actief'));
-        rect.classList.add('is-actief');
-      };
-      rect.addEventListener('pointerenter', toon);
-      rect.addEventListener('click', toon);
+      if (v == null) rect.classList.add('hm-leeg');
+      else rect.style.fill = kleur(v);
+      selecties.push(() => kiesCel(rect, r, uur, v));
+      bediening.koppel(rect, i * 24 + uur);
       svg.append(rect);
     });
   });
@@ -456,7 +507,7 @@ export function heatmap({ rijen, fmt, deelbaar = false, hoogIsGoed = false, bree
     : hoogIsGoed
       ? h('div', { class: 'hm-legenda' }, h('span', {}, fmt(maxPos)), h('i', { class: 'hm-balk' }), h('span', {}, fmt(0)))
       : h('div', { class: 'hm-legenda' }, h('span', {}, fmt(0)), h('i', { class: 'hm-balk' }), h('span', {}, fmt(maxPos)));
-  return h('div', { class: 'grafiek' }, info, svg, legenda);
+  return bediening.omhul('grafiek', info, legenda);
 }
 
 /**
@@ -486,10 +537,17 @@ export function puntenGrafiek({ punten, lijn = null, fmtX, fmtY, naamX, naamY, n
 
   const info = h('p', { class: 'grafiek-info', 'aria-live': 'polite' }, ' ');
   const r = punten.length > 200 ? 2.5 : 3.5;
-  punten.forEach((p) => {
+  const cirkels = [];
+  let actief = null;
+  const bediening = grafiekBediening(svg, punten.length, (i) => {
+    const p = punten[i];
+    info.textContent = `${p.label}: ${fmtX(p.x)}, ${fmtY(p.y)}`;
+    actief?.classList.remove('is-actief');
+    actief = cirkels[i]; actief.classList.add('is-actief');
+  });
+  punten.forEach((p, i) => {
     const c = s('circle', { cx: px(p.x), cy: py(p.y), r, class: 'g-wolk' });
-    c.addEventListener('pointerenter', () => { info.textContent = `${p.label}: ${fmtX(p.x)}, ${fmtY(p.y)}`; });
-    c.addEventListener('click', () => { info.textContent = `${p.label}: ${fmtX(p.x)}, ${fmtY(p.y)}`; });
+    cirkels.push(c); bediening.koppel(c, i);
     svg.append(c);
   });
   if (lijn) {
@@ -504,7 +562,7 @@ export function puntenGrafiek({ punten, lijn = null, fmtX, fmtY, naamX, naamY, n
   const legenda = h('div', { class: 'grafiek-legenda' },
     h('span', {}, h('i', { class: 'leg-staaf leg-punt' }), naamPunt),
     lijn ? h('span', {}, h('i', { class: 'leg-lijn' }), naamLijn) : null);
-  return h('div', { class: kleurKlassen(soort) }, info, svg, legenda);
+  return bediening.omhul(kleurKlassen(soort), info, legenda);
 }
 
 /**
@@ -546,17 +604,21 @@ export function lijnenGrafiek({ reeksen, fmt, xLabel, breedte = null }) {
   svg.append(kruis);
   const info = h('p', { class: 'grafiek-info', 'aria-live': 'polite' }, ' ');
   const hit = s('rect', { x: L, y: T, width: W - L - R, height: H - T - B, class: 'g-hit-vlak' });
-  const toon = (e) => {
-    const box = svg.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * W;
-    const i = Math.max(0, Math.min(n - 1, Math.round(((x - L) / (W - L - R)) * (n - 1))));
+  const toon = (i) => {
     kruis.setAttribute('x1', px(i)); kruis.setAttribute('x2', px(i)); kruis.setAttribute('visibility', 'visible');
     info.textContent = `${xLabel(i)}: ${reeksen.map((r) => `${r.naam} ${r.waarden[i] == null ? '–' : fmt(r.waarden[i])}`).join(' · ')}`;
   };
-  hit.addEventListener('pointermove', toon);
-  hit.addEventListener('click', toon);
+  const bediening = grafiekBediening(svg, n, toon);
+  const wijsAan = (e) => {
+    const box = svg.getBoundingClientRect();
+    if (!box.width) return;
+    const x = ((e.clientX - box.left) / box.width) * W;
+    bediening.kies(Math.max(0, Math.min(n - 1, Math.round(((x - L) / (W - L - R)) * (n - 1)))));
+  };
+  hit.addEventListener('pointermove', wijsAan);
+  hit.addEventListener('click', wijsAan);
   svg.append(hit);
   const legenda = h('div', { class: 'grafiek-legenda' },
     reeksen.map((r) => h('span', {}, h('i', { class: `leg-jaarlijn g-jaar-${r.kleur}` }), r.naam)));
-  return h('div', { class: 'grafiek' }, info, svg, legenda);
+  return bediening.omhul('grafiek', info, legenda);
 }

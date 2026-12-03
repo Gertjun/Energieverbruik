@@ -59,3 +59,9 @@ In een afzonderlijke Chromium-proef (151.0.7922.34, 390 × 844 CSS-px, lokale kl
 ## Voorbereide W39-kandidaat (nog niet op PR-branch)
 
 Jaarprognose registreert ontbrekende dagwaarden per grootheid en ontbrekende contractdagen per maand en jaar. Ontbrekende referenties worden niet als nul geschat; alleen volledig gedekte totalen, kosten, grafieken en verwacht saldo worden getoond. Ook Terugleverschaal respecteert ontbrekende dekking. Gasprognose behoudt bekende dagdetails, maar onderdrukt het volledige totaal, band en kosten bij hiaten; geschatte verstreken dagen tellen niet dubbel in de band. Zes gerichte synthetische rekenproeven zijn geslaagd in een geïsoleerde JavaScript-runtime op de gewijzigde bronmodules. Dit is geen Node-suite of Playwright-uitvoering. De volledige lokale tests, pin/precache, browserproeven en onafhankelijke CI op deze kandidaat blijven open. Geen branchupdate zolang de lokale verplichte regressies niet mogelijk zijn.
+
+## W39 CI en voorbereide W40-kandidaat
+
+W39 staat op `6bb89ac677a1c0b518fa379b3cd883e5fa99a7c1` na eenmalig akkoord op afwijking van de lokale testpoort. Actions #93: 135/135 Node, 4/4 Playwright, pin/precache groen. W39-gerichte UI-regressie toegevoegd in deze W40-kandidaat. W40: zes bestaande SVG-renderers delen selectie met één tabstop per grafiek, pijlen/Home/End, zichtbare focus, geen toetsval; heatmap per uur/rij inclusief lege rij; lijnen houden kruisdraad. Drie gerichte navigatietests geslaagd in geïsoleerde JS-runtime, browserregressies voorbereid maar niet uitgevoerd. De lokale DNS-blokkade blijft. Geen branchupdate zonder groene lokale suite of expliciet nieuw akkoord. Vergroting/privacymodus blijven gekoppeld aan de latere Core-pin en fysieke acceptatie.
+
+Aanvullend: drie navigatieproeven inclusief behoud van de uurkolom bij de boven-/ondergrens en zes renderer-/selectieproeven met een minimale DOM-testdouble geslaagd. Dit is geen echte browser of schermlezer.

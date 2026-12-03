@@ -53,6 +53,10 @@
 /* ---------- Grafiek ---------- */
 .grafiek { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .grafiek-svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.grafiek-bedienbaar:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+.grafiek-bedienbaar:focus-visible .g-hit.is-actief { stroke: var(--text); stroke-width: 1.5; }
+.g-wolk.is-actief { fill: var(--staaf, var(--accent)); stroke: var(--text); stroke-width: 2; }
+.hm-leeg.is-actief { stroke: var(--text); stroke-width: 1.5; }
 .grafiek-info { margin: 0; min-height: 1.3em; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .g-raster { stroke: var(--border); stroke-width: 1; }
 .g-nul { stroke: var(--muted); stroke-width: 1; }
