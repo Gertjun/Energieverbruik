@@ -5,6 +5,7 @@
 // Aanraken of aanwijzen van een staaf toont de waarde boven de grafiek.
 
 import { h } from '../core/dom.js';
+import { chartCard } from '../core/ui.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 function s(tag, attrs = {}, ...kids) {
@@ -130,7 +131,7 @@ function gemLijn(x1, x2, yy, cls) {
  * gemiddelde: { overslaan: [bool], overslaanVergelijk: [bool] } tekent per reeks een gestippelde lijn op het
  * gemiddelde, in de kleur van die reeks; de posities in overslaan (bijv. een periode die nog loopt) tellen niet mee.
  */
-export function staafGrafiek({ labels, korteLabels = labels, waarden, vergelijk = null, fmt, naam = 'Deze periode', vergelijkNaam = 'Een jaar eerder', markeer = [], markeerVergelijk = [], plafond = null, toelichting = null, lijn = null, grens = null, breedte = null, hoogte = null, soort = null, vergelijkSoort = null, gemiddelde = null }) {
+function tekenStaafGrafiek({ labels, korteLabels = labels, waarden, vergelijk = null, fmt, naam = 'Deze periode', vergelijkNaam = 'Een jaar eerder', markeer = [], markeerVergelijk = [], plafond = null, toelichting = null, lijn = null, grens = null, breedte = null, hoogte = null, soort = null, vergelijkSoort = null, gemiddelde = null }) {
   // Breedte volgt het scherm, zodat de tekst op elk apparaat even groot blijft.
   const W = grafiekBreedte(breedte);
   const H = hoogte || (W < 500 ? 200 : 240); const L = 44; const R = lijn ? 44 : 8; const T = 10; const B = 26;
@@ -266,7 +267,7 @@ export function staafGrafiek({ labels, korteLabels = labels, waarden, vergelijk 
  * Het eerste deel ligt onderaan. Positieve delen stapelen omhoog, negatieve (bijv. stroomkosten in de zomer
  * door teruglevering) omlaag vanaf de nullijn. Een gemarkeerde kolom (geschat) is licht met een stippelrand.
  */
-export function stapelGrafiek({ labels, korteLabels = labels, delen, fmt, markeer = [], naam = 'Opbouw', totaalNaam = 'totaal', breedte = null, hoogte = null }) {
+function tekenStapelGrafiek({ labels, korteLabels = labels, delen, fmt, markeer = [], naam = 'Opbouw', totaalNaam = 'totaal', breedte = null, hoogte = null }) {
   const W = grafiekBreedte(breedte);
   const H = hoogte || (W < 500 ? 200 : 240); const L = 44; const R = 8; const T = 10; const B = 26;
   const n = labels.length;
@@ -349,7 +350,7 @@ function kolom(x, y0, y1, bw, cls) {
  * gemiddelde: (i, reeks) => true als positie i van die reeks niet mag meetellen (bijv. de maand die nog loopt); met deze optie krijgt
  * elke reeks een gestippelde lijn op de gemiddelde opbrengst, in de kleur van die reeks.
  */
-export function zonGrafiek({ labels, korteLabels, reeksen, fmtKwh, fmtPct, fmtAs, breedte = null, hoogte = null, gemiddelde = null }) {
+function tekenZonGrafiek({ labels, korteLabels, reeksen, fmtKwh, fmtPct, fmtAs, breedte = null, hoogte = null, gemiddelde = null }) {
   const W = grafiekBreedte(breedte);
   const H = hoogte || (W < 500 ? 220 : 260); const L = 44; const R = 8; const T = 24; const B = 26;
   const alle = reeksen.flatMap((r) => r.waarden).filter(Boolean).map((w) => w.zon);
@@ -449,7 +450,7 @@ function percentiel(waarden, p) {
  * (groen) via nul (geel) naar veel afname (rood). De schaal loopt tot het 95e percentiel, zodat
  * een paar uitschieters (bijv. de auto laden) niet alles groen maken; hogere waarden zijn gewoon rood.
  */
-export function heatmap({ rijen, fmt, deelbaar = false, hoogIsGoed = false, breedte = null }) {
+function tekenHeatmap({ rijen, fmt, deelbaar = false, hoogIsGoed = false, breedte = null }) {
   const W = grafiekBreedte(breedte);
   const L = W < 500 ? 46 : 64; const R = 4; const T = 4; const B = 20;
   const cel = (W - L - R) / 24;
@@ -514,7 +515,7 @@ export function heatmap({ rijen, fmt, deelbaar = false, hoogIsGoed = false, bree
  * Puntenwolk met een lijn erdoor (bijv. gas per dag tegen temperatuur).
  * puntenGrafiek({ punten: [{ x, y, label }], lijn: (x) => y | null, fmtX, fmtY, naamX, naamY, naamLijn })
  */
-export function puntenGrafiek({ punten, lijn = null, fmtX, fmtY, naamX, naamY, naamPunt = 'Dag', naamLijn = 'Lijn', breedte = null, soort = null }) {
+function tekenPuntenGrafiek({ punten, lijn = null, fmtX, fmtY, naamX, naamY, naamPunt = 'Dag', naamLijn = 'Lijn', breedte = null, soort = null }) {
   const W = grafiekBreedte(breedte);
   const H = W < 500 ? 240 : 300; const L = 44; const R = 10; const T = 10; const B = 36;
   const xs = punten.map((p) => p.x); const ys = punten.map((p) => p.y);
@@ -570,7 +571,7 @@ export function puntenGrafiek({ punten, lijn = null, fmtX, fmtY, naamX, naamY, n
  * lijnenGrafiek({ reeksen: [{ naam, kleur (0–3), waarden: [366] }], fmt, xLabel: (i) => tekst })
  * Aanwijzen toont de waarden van alle jaren op die dag (kruisdraad).
  */
-export function lijnenGrafiek({ reeksen, fmt, xLabel, breedte = null }) {
+function tekenLijnenGrafiek({ reeksen, fmt, xLabel, breedte = null }) {
   const W = grafiekBreedte(breedte);
   const H = W < 500 ? 220 : 280; const L = 48; const R = 10; const T = 10; const B = 26;
   const n = 366;
@@ -622,3 +623,28 @@ export function lijnenGrafiek({ reeksen, fmt, xLabel, breedte = null }) {
     reeksen.map((r) => h('span', {}, h('i', { class: `leg-jaarlijn g-jaar-${r.kleur}` }), r.naam)));
   return bediening.omhul('grafiek', info, legenda);
 }
+
+// De gedeelde Core-kaart zorgt voor de echte vergrotingsdialoog. Dezelfde
+// renderer en gegevens blijven in beide weergaven leidend; geen SVG-kopie.
+function grafiekKaart(titel, teken, opties) {
+  const { element } = chartCard({
+    title: titel,
+    render(host, { expanded }) {
+      host.append(teken(expanded ? { ...opties,
+        breedte: Math.min(920, Math.max(300, window.innerWidth - 80)),
+        hoogte: 320,
+      } : opties));
+    },
+  });
+  element.classList.add('energie-grafiekkaart');
+  const button = element.querySelector('button[aria-haspopup="dialog"]');
+  button.setAttribute('aria-label', 'Grafiek vergroten: ' + titel);
+  return element;
+}
+
+export const staafGrafiek = opties => grafiekKaart(opties.naam || 'Deze periode', tekenStaafGrafiek, opties);
+export const stapelGrafiek = opties => grafiekKaart(opties.naam || 'Opbouw', tekenStapelGrafiek, opties);
+export const zonGrafiek = opties => grafiekKaart('Zonne-energie', tekenZonGrafiek, opties);
+export const heatmap = opties => grafiekKaart('Heatmap per uur', tekenHeatmap, opties);
+export const puntenGrafiek = opties => grafiekKaart(opties.naamY + ' ten opzichte van ' + opties.naamX, tekenPuntenGrafiek, opties);
+export const lijnenGrafiek = opties => grafiekKaart('Opgeteld verloop per jaar', tekenLijnenGrafiek, opties);

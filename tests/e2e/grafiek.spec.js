@@ -31,6 +31,8 @@ test('alle zes grafiektypen delen één toetsenbordstop en behouden aanwijzen', 
   await page.keyboard.press('ArrowRight');
   await expect(staaf.locator('.grafiek-info')).toContainText('Tweede: geen gegevens');
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Grafiek vergroten: Deze periode', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(grafieken.nth(1)).toBeFocused();
   for (const i of [1, 2, 4]) {
     const g = grafieken.nth(i); await g.focus(); await page.keyboard.press('End');
@@ -43,4 +45,21 @@ test('alle zes grafiektypen delen één toetsenbordstop en behouden aanwijzen', 
   await expect(lijn.locator('.grafiek-info')).toContainText('Dag 1: 2026 –');
   await expect(lijn.locator('.g-kruis')).toHaveAttribute('visibility', 'visible');
   await page.keyboard.press('End'); await expect(lijn.locator('.grafiek-info')).toContainText('Dag 365');
+  const knoppen = page.locator('#test-grafieken button[aria-haspopup="dialog"]');
+  await expect(knoppen).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await knoppen.nth(i).click();
+    const dialog = page.locator('#test-grafieken dialog[open]');
+    await expect(dialog).toBeVisible();
+    const vergroot = dialog.locator('.grafiek-bedienbaar');
+    await expect(vergroot).toHaveCount(1);
+    await vergroot.focus();
+    await page.keyboard.press('End');
+    const laatste = await vergroot.locator('.grafiek-info').textContent();
+    await dialog.getByRole('button', { name: 'Sluiten', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await grafieken.nth(i).focus();
+    await page.keyboard.press('End');
+    await expect(grafieken.nth(i).locator('.grafiek-info')).toHaveText(laatste);
+  }
 });

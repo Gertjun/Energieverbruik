@@ -477,3 +477,16 @@ dialog.sheet.settings[data-mode="page"]:has(.app-settings:not([hidden])) { max-w
 @media (max-width: 390px) {
   .weergave-modus .segmented button { padding-inline: 3px; overflow-wrap: anywhere; min-width: 0; }
 }
+
+/* WP5.7/8: app-eigen presentatie; Core-kaart en dialoog blijven ongewijzigd. */
+.energie-privacy #btn-export-plain { display: none; }
+.energie-privacy-bediening { justify-content: flex-end; }
+.energie-grafiekkaart.pwa-visual.card-pad {
+  padding: 0; border: 0; background: transparent; box-shadow: none; gap: 6px;
+}
+.energie-grafiekkaart > .card-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.energie-grafiekkaart .pwa-chart-plot .grafiek-svg { height: auto; }
+.energie-grafiekkaart dialog.sheet { width: min(94vw, 1000px); max-width: min(94vw, 1000px); }
