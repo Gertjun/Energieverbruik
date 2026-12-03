@@ -16,8 +16,8 @@ test('batterijscenario toont fysieke resultaten zonder fictieve besparing of ter
   await expect(host).toContainText('1 van 2 dagen bruikbaar');
   await expect(host).toContainText('geen volledig periodetotaal');
   await expect(host).toContainText('1 zonder contract');
-  await expect(host.locator('.kpi').filter({ hasText: 'Met saldering (nu)' }).locator('.kpi-waarde')).toHaveText('–');
-  await expect(host.locator('.kpi').filter({ hasText: 'Vanaf 2027' }).locator('.kpi-waarde')).toHaveText('–');
-  await expect(host.locator('.kpi').filter({ hasText: 'Terugverdientijd' }).locator('.kpi-waarde')).toHaveText('–');
-  await expect(host.locator('.kpi').filter({ hasText: 'Uit de batterij gebruikt' }).locator('.kpi-waarde')).toHaveText(/2 kWh/);
+  await expect(host.locator('.kpi').filter({ has: page.locator('.kpi-titel').filter({ hasText: /^Met saldering \(nu\)$/ }) }).locator('.kpi-waarde')).toHaveText('–');
+  await expect(host.locator('.kpi').filter({ has: page.locator('.kpi-titel').filter({ hasText: /^Vanaf 2027$/ }) }).locator('.kpi-waarde')).toHaveText('–');
+  await expect(host.locator('.kpi').filter({ has: page.locator('.kpi-titel').filter({ hasText: /^Terugverdientijd$/ }) }).locator('.kpi-waarde')).toHaveText('–');
+  await expect(host.locator('.kpi').filter({ has: page.locator('.kpi-titel').filter({ hasText: /^Uit de batterij gebruikt$/ }) }).locator('.kpi-waarde')).toHaveText(/2 kWh/);
 });
