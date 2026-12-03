@@ -5,6 +5,7 @@ import { initialData, migrate, merge, upsert, dagId, afgeleid, totaal } from '..
 import { createVault, PayloadValidationError } from '../../js/core/vault-factory.js';
 import { createSync } from '../../js/core/sync-factory.js';
 import { encryptJSON } from '../../js/core/crypto.js';
+import { addDays } from '../../js/energie/tijd.js';
 
 const pw='synthetic energy password';
 function memory(){
@@ -94,4 +95,25 @@ test('WP5.2 EA06: gemockte remote vreemde payload weigert vóór PUT; geldig her
     remote=env;assert.equal(await sync.syncNow(opts),'merged');assert.equal(puts,1);
     assert.equal(v.getData().dagen[0].afname,4);assert.equal(validatePayload(v.getData()),true);
   }finally{globalThis.fetch=originalFetch;await v.dispose()}
+});
+
+
+test('WP5.17: snelle kalendercontrole behoudt exact de oude UTC-roundtrip',()=>{
+  const data=legacy(), record=data.dagen[0];
+  const reference=value=>{
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+    try{return addDays(value,0)===value}catch{return false}
+  };
+  // Eén volledige gregoriaanse 400-jaarscyclus plus de eerdere UTC-jaargrens.
+  for(const y of [...Array.from({length:400},(_,i)=>2000+i),0,1,99,100,1900,9999])
+    for(let m=0;m<=13;m++)for(let d=0;d<=32;d++){
+      const value=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      record.datum=value; assert.equal(validatePayload(data),reference(value),value);
+    }
+  for(const value of [null,{},'2026-01-01\n','2026-01-01\r','2026-01-01\r\n','2026-01-01x','2026-1-01','２０２６-01-01']){
+    record.datum=value;assert.equal(validatePayload(data),reference(value),String(value));
+  }
+  record.datum='2024-02-29';record.uurAfname=Array(24).fill(1);
+  assert.equal(validatePayload(data),true);
+  record.uurAfname[2]=Infinity;assert.equal(validatePayload(data),false);
 });

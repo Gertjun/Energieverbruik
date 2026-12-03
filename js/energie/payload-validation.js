@@ -1,7 +1,5 @@
 // EA-06: structurele grenscontrole, geen automatische datacorrectie.
 // De datakwaliteitsengine blijft verantwoordelijk voor verdachte meetwaarden.
-import { addDays } from './tijd.js';
-
 const collections = ['dagen', 'weer', 'maanden', 'contracten', 'importen', 'analyses', 'uitgesloten', 'zon'];
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const timestamp = value => Number.isFinite(value) && value >= 0;
@@ -9,8 +7,14 @@ const optionalNumber = value => value == null || Number.isFinite(value);
 const optionalObject = value => value == null || object(value);
 const optionalText = value => value == null || typeof value === 'string';
 const day = value => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  try { return addDays(value, 0) === value; } catch { return false; }
+  if (typeof value !== 'string' || value.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const y = Number(value.slice(0, 4)), m = Number(value.slice(5, 7)), d = Number(value.slice(8, 10));
+  // Identiek aan de eerdere UTC-roundtrip, inclusief de afwijzing van
+  // 0000–0099 door Date.UTC (die jaren als 1900–1999 interpreteert).
+  if (y < 100 || m < 1 || m > 12 || d < 1) return false;
+  const max = m === 2 ? (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28)
+    : ([4, 6, 9, 11].includes(m) ? 30 : 31);
+  return d <= max;
 };
 const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 const hours = value => value == null || (Array.isArray(value) && value.length === 24 && value.every(Number.isFinite));
