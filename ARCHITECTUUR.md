@@ -3,7 +3,7 @@
 > **Dit bestand (heden):** opbouw, aansluiting op PWA-Core, datamodel, conventies en stijl. Bijwerken als een van die dingen verandert.
 > **Niet hier:** wat de app doet en de stand van nu → [`README.md`](README.md); wat nog moet → [`ROADMAP.md`](ROADMAP.md); wat er per versie veranderde → [`CHANGELOG.md`](CHANGELOG.md); waarom → [`DECISIONS.md`](DECISIONS.md).
 
-Bijgewerkt: 20 november 2026 · versie 1.45.5 · PWA-Core v1.3.0 · gegevensversie (schema) 5
+Bijgewerkt: 3 december 2026 · kandidaat op appversie 1.46.0 · PWA-Core v1.4.0 · gegevensversie (schema) 5
 
 ## Uitgangspunten
 

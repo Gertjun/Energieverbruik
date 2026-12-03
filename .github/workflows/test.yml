@@ -43,9 +43,23 @@ jobs:
       - name: Validate PWA-Core service-worker precache
         run: node tools/precache.mjs
 
+      - name: Check out fixed performance baseline
+        if: github.head_ref == 'feature/pwa-improvement-phase-5'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: e53c26b3b31afe9b8839636f88f6f8a61bd70283
+          path: .perf-baseline
+          persist-credentials: false
       - name: Measure synthetic import and analysis performance
         if: github.head_ref == 'feature/pwa-improvement-phase-5'
-        run: node tools/meet-prestaties.mjs
+        run: node tools/meet-prestaties.mjs .perf-baseline
+      - name: Save comparative Node performance evidence
+        if: always() && github.head_ref == 'feature/pwa-improvement-phase-5'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: performance-node
+          path: performance-node.json
+          if-no-files-found: ignore
 
   e2e:
     name: Playwright E2E
@@ -70,6 +84,16 @@ jobs:
         env:
           PLAYWRIGHT_HTML_OPEN: never
 
+      - name: Check out fixed performance baseline
+        if: github.head_ref == 'feature/pwa-improvement-phase-5'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: e53c26b3b31afe9b8839636f88f6f8a61bd70283
+          path: .perf-baseline
+          persist-credentials: false
+      - name: Compare encrypted local import and period interaction
+        if: github.head_ref == 'feature/pwa-improvement-phase-5'
+        run: npx playwright test --config playwright.performance.config.js
       - name: Upload Playwright reports and traces
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -77,6 +101,7 @@ jobs:
           name: playwright-report
           path: |
             playwright-report/
+            playwright-report-performance/
             test-results/
           if-no-files-found: ignore
           retention-days: 7
