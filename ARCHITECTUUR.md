@@ -174,3 +174,5 @@ Back-up en export (CSV, JSON) gaan altijd via `saveFile(naam, inhoud, type)` uit
 ### Appvalidator (EA-06)
 
 Opt-in via APP.validatePayload. Structurele vorm van bekende energiecollecties en records vóór Core-opslag/ontgrendeling; oude schema's en minimale tombstones behouden. Datakwaliteitsmeldingen blijven los van de opslaggrens; geen automatische correctie of afwijzing van negatieve numerieke meetwaarden. Core bewaakt toekomstige schema's. Ongeldige lokale payload blijft versleuteld en vergrendeld; herstelkopie uitsluitend na geldig wachtwoord. Zie docs/PWA-FASE-5.md voor bewijs en beperkingen.
+
+Afgeleide gegevens in de UI worden hergebruikt per ontgrendelde Core-revisie; bij verborgen app/lock wordt de afleiding gewist. De Core-snapshotisolatie blijft actief.

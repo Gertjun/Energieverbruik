@@ -75,6 +75,17 @@ export function upsert(list, id, velden) {
 
 let cache = { data: null };
 
+// De gevalideerde Core-kluis geeft defensieve kopieën terug. De app mag haar
+// afleiding alleen binnen een ontgrendelde sessie en dezelfde revisie hergebruiken.
+export function afgeleidVoorRevisie(revision, leesData) {
+  if (cache.data && cache.revision === revision) return cache;
+  const resultaat = afgeleid(leesData());
+  resultaat.revision = revision;
+  return resultaat;
+}
+
+export function wisAfgeleid() { cache = { data: null }; }
+
 export function afgeleid(data) {
   if (cache.data === data) return cache;
   const dagen = alive(data.dagen).sort((a, b) => (a.datum < b.datum ? -1 : 1));

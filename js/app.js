@@ -5,7 +5,8 @@
 // schil (core/nav.js); de eigen instellingenpagina's (tarieven, gegevens, weergave) vult renderSettings().
 
 import { h, today } from './core/dom.js';
-import { SCHEMA, initialData, migrate, merge, afgeleid, upsert, weerId, getMutationTimestamp } from './energie/model.js';
+import { getRevision, isUnlocked } from './core/vault.js';
+import { SCHEMA, initialData, migrate, merge, afgeleidVoorRevisie, wisAfgeleid, upsert, weerId, getMutationTimestamp } from './energie/model.js';
 import { haalTemperaturen } from './energie/weer.js';
 import { zorgVoorSolarEdge } from './energie/solaredge-auto.js';
 import { renderOverzicht, BREED_SCHERM } from './energie/scherm-overzicht.js';
@@ -26,7 +27,7 @@ const SCHERMEN = [
 const staat = { tab: null, periode: 'maand', historieMaand: null, open: null };
 let laatsteRoot = null; let laatsteCtx = null;
 const opnieuw = () => {
-  if (!laatsteRoot) return;
+  if (!laatsteRoot || !isUnlocked() || schermApp?.hidden) return;
   if (staat.tab && staat.tab !== laatsteCtx.screen) laatsteCtx.go(staat.tab); // de schil tekent dan opnieuw
   else app.render(laatsteRoot, laatsteCtx);
 };
@@ -38,7 +39,19 @@ window.matchMedia?.(BREED_SCHERM).addEventListener?.('change', () => opnieuw());
 // Zijbalk in- of uitgeklapt (core/nav.js zet de class nav-collapsed op #screen-app): grafieken opnieuw op maat.
 const schermApp = document.getElementById('screen-app');
 const zijbalkIngeklapt = () => schermApp?.classList.contains('nav-collapsed') ?? false;
-if (schermApp) new MutationObserver(() => { if (zijbalkIngeklapt() !== staat.zijbalkIn) opnieuw(); }).observe(schermApp, { attributes: true, attributeFilter: ['class'] });
+if (schermApp) new MutationObserver(() => {
+  if (schermApp.hidden || !isUnlocked()) {
+    wisAfgeleid();
+    laatsteRoot = null;
+    laatsteCtx = null;
+    return;
+  }
+  if (zijbalkIngeklapt() !== staat.zijbalkIn) opnieuw();
+}).observe(schermApp, { attributes: true, attributeFilter: ['class', 'hidden'] });
+
+function huidigeAfleiding(ctx) {
+  return afgeleidVoorRevisie(getRevision(), () => ctx.data);
+}
 
 // ---------- Temperaturen automatisch aanvullen ----------
 
@@ -53,7 +66,7 @@ function zorgVoorWeer(ctx, a) {
   staat.weerOpnieuw = false;
   if (!nodig.length) return;
   weerBezig = true; weerLaatstePoging = Date.now();
-  const loc = ctx.data.instellingen || {};
+  const loc = a.data.instellingen || {};
   haalTemperaturen(nodig, { lat: loc.lat ?? 51.44, lon: loc.lon ?? 5.48 }, today())
     .then(async (lijst) => {
       staat.weerFout = null;
@@ -74,7 +87,8 @@ export const app = {
 
   /** Eigen instellingenpagina's (tarieven, gegevens, weergave) in het instellingenscherm van de schil. */
   renderSettings(pagina, el, ctx) {
-    const a = afgeleid(ctx.data);
+    if (!isUnlocked() || schermApp?.hidden) { wisAfgeleid(); return; }
+    const a = huidigeAfleiding(ctx);
     const weer = () => app.renderSettings(pagina, el, ctx);
     el.replaceChildren(...renderInstellingen(pagina, a, staat, weer, ctx).filter(Boolean));
   },
@@ -83,7 +97,8 @@ export const app = {
     const focus = staat.tab === ctx.screen && root.contains(document.activeElement)
       ? document.activeElement.getAttribute('data-herfocus') : null;
     laatsteRoot = root; laatsteCtx = ctx;
-    const a = afgeleid(ctx.data);
+    if (!isUnlocked() || schermApp?.hidden) { wisAfgeleid(); return; }
+    const a = huidigeAfleiding(ctx);
     // Eerste keer zonder gegevens: begin bij Invoer.
     if (!staat.gestart) {
       staat.gestart = true;
