@@ -19,12 +19,18 @@ function getal(s, decimaalKomma) {
   return Number.isFinite(v) ? v : null;
 }
 
-function geldigeTijd(tijd) {
+function geldigeTijd(tijd, datumControle) {
   if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]) ([01]\d|2[0-3]):[0-5]\d/.test(tijd || '')) {
     return false;
   }
   const datum = tijd.slice(0, 10);
-  return addDays(datum, 0) === datum;
+  // Alleen de kalendercontrole hergebruiken binnen deze import. De syntactische
+  // controle van uur/minuut blijft per regel verplicht, ook bij dezelfde dag.
+  if (datumControle.datum !== datum) {
+    datumControle.datum = datum;
+    datumControle.geldig = addDays(datum, 0) === datum;
+  }
+  return datumControle.geldig;
 }
 
 /**
@@ -64,6 +70,7 @@ export function leesHomeWizard(tekst) {
   const tijden = new Set();
   const ongeldig = { aantal: 0, voorbeelden: [] };
   let dubbeleTijden = 0; let leeg = 0; let gegevensregels = 0;
+  const datumControle = { datum: null, geldig: false };
   const fout = (nr) => { ongeldig.aantal++; if (ongeldig.voorbeelden.length < 5) ongeldig.voorbeelden.push(`regel ${nr}`); };
   for (let nr = kopIndex + 1; nr < regels.length; nr++) {
     const regel = regels[nr];
@@ -71,7 +78,7 @@ export function leesHomeWizard(tekst) {
     gegevensregels++;
     const v = splitRegel(regel, sep);
     const tijd = v[iTijd];
-    if (!geldigeTijd(tijd)) { fout(nr + 1); continue; }
+    if (!geldigeTijd(tijd, datumControle)) { fout(nr + 1); continue; }
     const waarden = kolommen.map((groep) => {
       let som = 0;
       for (const i of groep) {
