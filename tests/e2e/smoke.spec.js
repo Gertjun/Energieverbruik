@@ -84,3 +84,23 @@ test('een oudere import zonder rapport toont geen verzonnen aantallen of control
   await expect(rapport.getByRole('button', { name: 'Import ongedaan maken' })).toHaveCount(0);
   await expect(rapport).not.toContainText('Niets overgeslagen');
 });
+
+test('Overzicht maakt ontbrekende meetdagen en een ontbrekend contract zichtbaar', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const { initialData, afgeleid, upsert, dagId } = await import('/js/energie/model.js');
+    const { renderOverzicht } = await import('/js/energie/scherm-overzicht.js');
+    const data = initialData();
+    data.contracten = [{ van: '2024-01-03', tot: '', stroomEb: 0.1 }];
+    for (const datum of ['2024-01-01', '2024-01-03']) {
+      upsert(data.dagen, dagId(datum), { datum, afname: 4, terug: 0 });
+    }
+    const host = document.createElement('section');
+    host.id = 'test-periode-dekking';
+    host.append(...renderOverzicht(afgeleid(data), { periode: 'maand' }, () => {}));
+    document.body.prepend(host);
+  });
+  const overzicht = page.locator('#test-periode-dekking');
+  await expect(overzicht).toContainText('Er zijn meetgegevens voor 2 van 3 dagen in deze periode.');
+  await expect(overzicht).toContainText('Het kostentotaal is daarom niet beschikbaar.');
+});

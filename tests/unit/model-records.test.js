@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dagId, maandId, weerId, zonId, merge, migrate, upsert } from '../../js/energie/model.js';
+import { afgeleid, dagId, initialData, maandId, totaal, weerId, zonId, merge, migrate, upsert } from '../../js/energie/model.js';
 import { alive, mergeCollections, removeById } from '../../js/core/records.js';
 import { SYSTEM_KEY, reconcileData } from '../../js/core/deletions.js';
 
@@ -73,4 +73,34 @@ test('migrate behoudt oude tombstones zodat Core de verwijdering kan vastleggen'
   }, merge);
   assert.equal(reconciled[SYSTEM_KEY].deletions['dagen:synthetic-old-day'], deletedAt);
   assert.equal(reconciled.dagen.length, 1, 'offline apparaat heeft de verwijdering nog niet bevestigd');
+});
+
+
+test('periodetotaal onderscheidt contractwissel, ontbrekende meetdag en dag zonder contract', () => {
+  const data = initialData();
+  data.contracten = [
+    { van: '2026-12-30', tot: '2026-12-31', stroomLevering: { winterNormaal: 0.30 },
+      terug: { regeling: 'saldering' } },
+    { van: '2027-01-01', tot: '2027-01-02', stroomLevering: { winterNormaal: 0.40 },
+      terug: { regeling: 'perKwh', kostenPerKwh: 0.04, vergoeding: 0.10 } },
+  ];
+  for (const datum of ['2026-12-31', '2027-01-01', '2027-01-03']) {
+    const uurAfname = Array(24).fill(0);
+    const uurTerug = Array(24).fill(0);
+    uurAfname[8] = 4;
+    uurTerug[10] = 2;
+    upsert(data.dagen, dagId(datum), { datum, afname: 4, terug: 2, uurAfname, uurTerug });
+  }
+  const analyse = afgeleid(data);
+  const gedekt = totaal(analyse, '2026-12-31', '2027-01-02');
+  assert.equal(gedekt.dagen, 2);
+  assert.equal(gedekt.afname, 8);
+  assert.equal(gedekt.terug, 4);
+  assert.equal(gedekt.zonderContract, false);
+  assert.ok(Math.abs(gedekt.kosten - 2.08) < 1e-10);
+  const ongedekt = totaal(analyse, '2026-12-31', '2027-01-03');
+  assert.equal(ongedekt.dagen, 3);
+  assert.equal(ongedekt.afname, 12);
+  assert.equal(ongedekt.zonderContract, true);
+  assert.equal(ongedekt.kosten, gedekt.kosten);
 });

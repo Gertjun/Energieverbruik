@@ -10,6 +10,7 @@ De fysieke acceptatie van de Vaste Lasten-pilot is uitgesteld. Deze conceptbranc
 | WP5.15 | In Historie → Controle onderscheidt het importlogboek bestaande meetgegevens van imports waarvoor een rapport is vastgelegd. Een ontbrekend rapport toont geen aantallen of controlestatus. Bestaande herstelopties blijven beschikbaar als de import herstelgegevens heeft. |
 | WP5.13 | Controlemeldingen tonen de ernst in tekst en de bron van de betrokken meetwaarde. Na openen van de datum gaat de toetsenbordfocus naar het dagdetail. De mobiele browserproef controleert een HomeWizard-afwijking en het tikvlak op 320 CSS-px. |
 | WP5.17 | Nulmeting voor HomeWizard-import, opbouw van analysegegevens, maandaggregatie en periodestappen in Overzicht. Zie de meetopstelling hieronder. |
+| WP5.9–5.11 | Referentie met synthetische contractwissel, ontbrekende meetdag en dag zonder contract. Overzicht vermeldt de dekking van de getoonde periode en verklaart een ontbrekend kostentotaal. Tariefregels zijn behouden. W21, W36 en W37 blijven open voor vergelijking met representatieve contractdocumenten en afrekeningen. |
 
 ## Prestatiemeting (WP5.17)
 
