@@ -32,11 +32,15 @@ function geldigeTijd(tijd) {
  * of gooit een fout met een begrijpelijke melding.
  */
 export function leesHomeWizard(tekst) {
-  const regels = tekst.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (regels.length < 2) throw new Error('Het bestand is leeg.');
-  const sep = regels[0].includes(';') && !regels[0].includes(',') ? ';' : ',';
+  const regels = tekst.replace(/^﻿/, '').split(/\r?\n/);
+  const kopIndex = regels.findIndex((regel) => regel.trim());
+  if (kopIndex < 0 || !regels.some((regel, index) => index > kopIndex && regel.trim())) {
+    throw new Error('Het bestand is leeg.');
+  }
+  const kopregel = regels[kopIndex];
+  const sep = kopregel.includes(';') && !kopregel.includes(',') ? ';' : ',';
   const decimaalKomma = sep === ';';
-  const kop = splitRegel(regels[0], sep).map((k) => k.toLowerCase());
+  const kop = splitRegel(kopregel, sep).map((k) => k.toLowerCase());
   const kol = (naam) => kop.findIndex((k) => k.startsWith(naam));
 
   const iTijd = kol('time');
@@ -59,10 +63,12 @@ export function leesHomeWizard(tekst) {
   const standen = new Map();
   const tijden = new Set();
   const ongeldig = { aantal: 0, voorbeelden: [] };
-  let dubbeleTijden = 0; let leeg = 0;
+  let dubbeleTijden = 0; let leeg = 0; let gegevensregels = 0;
   const fout = (nr) => { ongeldig.aantal++; if (ongeldig.voorbeelden.length < 5) ongeldig.voorbeelden.push(`regel ${nr}`); };
-  for (let nr = 1; nr < regels.length; nr++) {
+  for (let nr = kopIndex + 1; nr < regels.length; nr++) {
     const regel = regels[nr];
+    if (!regel.trim()) continue;
+    gegevensregels++;
     const v = splitRegel(regel, sep);
     const tijd = v[iTijd];
     if (!geldigeTijd(tijd)) { fout(nr + 1); continue; }
@@ -97,7 +103,13 @@ export function leesHomeWizard(tekst) {
     const uurSleutel = tijd.slice(0, 13);
     if (!standen.has(uurSleutel)) standen.set(uurSleutel, waarden);
   }
-  if (!standen.size) throw new Error('Er staan geen meterstanden in dit bestand.');
+  if (!standen.size) {
+    if (ongeldig.aantal) {
+      throw new Error(`Er staan geen geldige meterstanden in dit bestand. ${ongeldig.aantal} ` +
+        `afgewezen: ${ongeldig.voorbeelden.join(', ')}.`);
+    }
+    throw new Error('Er staan geen meterstanden in dit bestand.');
+  }
 
   const res = standenNaarDagen(standen, soort);
   if (pieken.size) {
@@ -106,7 +118,7 @@ export function leesHomeWizard(tekst) {
       if (p && p.hoogste >= 0) d.piek = { f: p.f.map(Math.round), t: p.t, som: Math.round(p.som) };
     }
   }
-  return { ...res, regels: regels.length - 1, ongeldig, dubbeleTijden, leeg };
+  return { ...res, regels: gegevensregels, ongeldig, dubbeleTijden, leeg };
 }
 
 /**

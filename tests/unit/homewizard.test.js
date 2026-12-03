@@ -65,3 +65,22 @@ test('HomeWizard behoudt een geldige schrikkeldag en rapporteert ontbrekende ure
   assert.equal(result.dagen[0].gas, 12);
   assert.deepEqual(result.gatDagen, ['2028-02-29']);
 });
+
+test('HomeWizard rapporteert fysieke regelnummers bij lege regels in de CSV', () => {
+  const csv = ['', csvMetUurstanden(), '  ', '2026-01-02 24:00:00,999,0,0,0', ''].join('\r\n');
+  const result = leesHomeWizard(csv);
+  assert.equal(result.regels, 26);
+  assert.deepEqual(result.ongeldig, { aantal: 1, voorbeelden: ['regel 29'] });
+  assert.equal(result.dagen[0].afname, 24);
+});
+
+test('HomeWizard beschrijft afwijzingen als er geen geldige meterstanden zijn', () => {
+  const csv = 'time,total gas\n\n2026-02-29 00:00:00,1\n2026-02-28 99:00:00,2';
+  assert.throws(() => leesHomeWizard(csv),
+    /geen geldige meterstanden.*2 afgewezen: regel 3, regel 4/);
+});
+
+test('HomeWizard laat lege gasmetingen buiten de afgewezen regels', () => {
+  assert.throws(() => leesHomeWizard('time,total gas\n2026-01-01 00:00:00,'),
+    { message: 'Er staan geen meterstanden in dit bestand.' });
+});

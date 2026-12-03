@@ -12,3 +12,41 @@ test('de PWA toont het eerste kluisinstelscherm', async ({ page }) => {
   await expect(page.locator('[data-app-name]').first()).toHaveText('Energieverbruik');
   expect(pageErrors).toEqual([]);
 });
+test('Invoer toont HomeWizard-afwijzingen met de regelnummers uit het CSV-bestand', async ({ page }) => {
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).hostname === '127.0.0.1') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/');
+  const setup = page.locator('#form-setup-new');
+  const wachtwoord = 'Synthetische wind molen haven 2026';
+  await setup.locator('[name="password"]').fill(wachtwoord);
+  await setup.locator('[name="confirm"]').fill(wachtwoord);
+  await setup.getByRole('button', { name: 'Kluis aanmaken' }).click();
+  await page.getByText('Invoer', { exact: true }).click();
+
+  const uurstanden = Array.from({ length: 24 }, (_, uur) =>
+    `2026-01-01 ${String(uur).padStart(2, '0')}:00:00,${uur},0,0,0`);
+  await page.locator('#bestand-inlezen').setInputFiles({
+    name: 'synthetische-homewizard.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([
+      'time,import t1,import t2,export t1,export t2',
+      ...uurstanden, '', '2026-01-02 00:00:00,24,0,0,0',
+      '2026-02-29 00:00:00,999,0,0,0',
+    ].join('\n')),
+  });
+  const rapport = page.locator('.rapport-blok');
+  await expect(rapport).toContainText('Importrapport HomeWizard stroom');
+  await expect(rapport).toContainText('Regels zonder geldige tijd of meterstand: 1. Bijvoorbeeld regel 28.');
+
+  await page.locator('#bestand-inlezen').setInputFiles({
+    name: 'ongeldige-homewizard.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('time,total gas\n\n2026-02-29 00:00:00,1\n2026-02-28 99:00:00,2'),
+  });
+  await expect(page.locator('.import-melding .form-error')).toContainText(
+    'geen geldige meterstanden in dit bestand. 2 afgewezen: regel 3, regel 4.',
+  );
+  await expect(rapport).toHaveCount(0);
+});
