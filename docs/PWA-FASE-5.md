@@ -104,3 +104,5 @@ Actions #95 op `e5faa485d5c54e22c02f743a21f5f43c3adae6d9`: 138/138 Node, 8/8 Pla
 Aanvullende Playwright-regressie voorbereid: één bruikbare batterij-dag uit twee, zonder contract; fysieke energie-uitkomst behouden, geldbedragen en terugverdientijd niet beschikbaar. Nog niet uitgevoerd vóór CI.
 
 Actions #96 op `ff1e74dd948bc1bad9a7c9176d2f51e6e23ffbf1`: 148/148 Node, pin/precache groen; Playwright 8/9. Batterijregressie faalde op een ambigue locator `Vanaf 2027` (twee KPI's, beide waarde –). De vier KPI-selectors zijn aangescherpt tot exacte titels; assertions en productcode ongewijzigd. Volledige CI opnieuw vereist.
+
+Actions #98 op `b4d2066f5c688fc4784d4e2b2f6ed1057aa88b5f`: 148/148 Node, pin/precache groen, Playwright 12/13. Dynamisch, warmtepomp en gasprognose geslaagd. Herstelproef strandde na offline ontgrendeling op ambigue tekstlocator Overzicht (paginatitel én navigatieknop), vóór laatste meetwaardeassertion. Alle navigatieklikken in de herstelproef gebruiken nu exacte knoprol en naam. Productcode, testdata en verwachte uitkomsten ongewijzigd; offline gegevensbehoud nog niet bewezen. Volledige CI opnieuw vereist.
