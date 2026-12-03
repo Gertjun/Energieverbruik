@@ -116,11 +116,11 @@ function tijdNavigatie(a, staat, eind, titel, opnieuw) {
   const vorige = soort === 'jaar' ? 'Vorig jaar' : `Vorige ${soort}`;
   const volgende = soort === 'jaar' ? 'Volgend jaar' : `Volgende ${soort}`;
   return h('div', { class: 'maand-nav tijd-nav' },
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': vorige, title: vorige, disabled: !kanTerug, onClick: () => ga(-1) }, '‹'),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': vorige, title: vorige, 'data-herfocus': 'tijd:vorige', disabled: !kanTerug, onClick: () => ga(-1) }, '‹'),
     h('div', { class: 'tijd-midden' },
-      h('h2', { class: 'kaart-titel' }, titel),
+      h('h2', { class: 'kaart-titel', 'aria-live': 'polite' }, titel),
       kanVooruit ? h('button', { class: 'link-knop', type: 'button', onClick: () => { staat.eind = null; opnieuw(); } }, 'Naar nu') : null),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': volgende, title: volgende, disabled: !kanVooruit, onClick: () => ga(1) }, '›'));
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': volgende, title: volgende, 'data-herfocus': 'tijd:volgende', disabled: !kanVooruit, onClick: () => ga(1) }, '›'));
 }
 
 // Minimaal aantal graaddagen in een periode om gas per graaddag te tonen.
@@ -249,7 +249,8 @@ function lijstTabel({ kop, labels, waarden, vergelijk, fmt, markeer = [], markee
       metVorig ? h('td', { class: 'num muted' }, vergelijk[i] == null ? '–' : `${fmt(vergelijk[i])}${markeerVergelijk[i] ? ' *' : ''}`) : null,
       metVorig ? h('td', { class: `num${lopend[i] || waarden[i] == null || vergelijk[i] == null || vergelijk[i] === 0 ? '' : verschilKleur(beter, waarden[i] - vergelijk[i])}` }, lopend[i] ? '–' : verschil(waarden[i], vergelijk[i])) : null));
   }
-  return h('div', { class: 'tabel-wrap' }, h('table', { class: 'tabel tabel-lijst' },
+  if (!rijen.length) return h('p', { class: 'hint' }, 'Geen gegevens voor deze grootheid in de getoonde perioden.');
+  return h('div', { class: 'tabel-wrap', tabindex: 0, role: 'region', 'aria-label': kop + ' per periode' }, h('table', { class: 'tabel tabel-lijst' },
     h('thead', {}, h('tr', {},
       h('th', {}, 'Periode'), h('th', { class: 'num' }, kop),
       metVorig ? h('th', { class: 'num' }, 'Jaar eerder') : null,
@@ -282,6 +283,7 @@ export function renderOverzicht(a, staat, opnieuw) {
   const hp = huidigePeriode(staat.periode, eind, a.laatste);
   const nu = totaal(a, hp.van, hp.tot);
   const toen = totaal(a, hp.vorigVan, hp.vorigTot);
+  const kalenderdagen = daysBetween(hp.van, hp.tot) + 1;
   const of = (t, k, maat) => (MAAT[maat].geldig(t) ? t[k] : null);
   const periodeTekst = hp.van === hp.tot ? fmtDatumKort(hp.van) : `${fmtDatumKort(hp.van)} t/m ${fmtDatumKort(hp.tot)}`;
   const lopendePeriode = hp.tot === a.laatste && !terugInTijd;
@@ -293,7 +295,11 @@ export function renderOverzicht(a, staat, opnieuw) {
       kpi('Teruggeleverd', of(nu, 'terug', 'terug'), fmtKwh, of(toen, 'terug', 'terug'), 'hoger'),
       kpi('Gas', of(nu, 'gas', 'gas'), fmtM3, of(toen, 'gas', 'gas')),
       kpi('Kosten', of(nu, 'kosten', 'kosten'), euro, of(toen, 'kosten', 'kosten'))),
-    nu.geschat ? h('p', { class: 'hint' }, 'Kosten deels geschat: voor sommige dagen is geen uurverdeling bekend.') : null);
+    nu.meetdagen < kalenderdagen ? h('p', { class: 'hint' },
+      `Er zijn meetgegevens voor ${nu.meetdagen} van ${kalenderdagen} dagen in deze periode. Totalen gebruiken de beschikbare dagen.`) : null,
+    nu.zonderContract ? h('p', { class: 'hint' },
+      'Voor minstens één meetdag ontbreekt een tariefcontract. Het kostentotaal is daarom niet beschikbaar.') :
+      nu.geschat ? h('p', { class: 'hint' }, 'Kosten deels geschat: voor sommige dagen is geen uurverdeling bekend.') : null);
 
   // Grafieken per soort: altijd alle vier (stroom, teruglevering, gas, kosten).
   const lijst = perioden(staat.periode, eind);
@@ -307,11 +313,12 @@ export function renderOverzicht(a, staat, opnieuw) {
     const markeer = totalen.map(({ nu: t }) => maatKey === 'kosten' && t.geschat);
     const vergelijk = totalen.map(({ vorig: v }) => (v && maat.geldig(v) ? v[maatKey] : null));
     const heeftVergelijk = staat.periode !== 'jaar' && vergelijk.some((v) => v != null);
+    const geenGegevens = waarden.every((v) => v == null) && !heeftVergelijk;
     return wisselKaart(id, maat.naam, (soort) => [
       null,
-      grafiekOfLijst(soort,
+      geenGegevens ? h('p', { class: 'hint' }, 'Geen gegevens voor deze grootheid in de getoonde perioden.') : grafiekOfLijst(soort,
         () => staafGrafiek({
-          labels, korteLabels: lijst.map((p) => p.kort), waarden,
+          labels, korteLabels: lijst.map((p) => p.kort), waarden, naam: maat.naam,
           vergelijk: heeftVergelijk ? vergelijk : null, fmt: maat.fmt, markeer, breedte: bKaart, hoogte: hKaart, soort: soortVanMaat(maatKey),
           gemiddelde: { overslaan: lopend, overslaanVergelijk: lopend },
         }),
@@ -467,10 +474,11 @@ export function renderOverzicht(a, staat, opnieuw) {
   };
   const termijnMaanden = mnd.filter((p) => termijnVan(p.van.slice(0, 7)) != null);
   if (termijnMaanden.length) {
-    let betaald = 0; let kosten = 0; let geschat = false; let volledig = 0;
+    let betaald = 0; let kosten = 0; let geschat = false; let volledig = 0; let kostenOnvolledig = false;
     for (const p of termijnMaanden) {
       const t = totaal(a, p.van, p.tot);
-      if (!t.dagen) continue;
+      if (!t.meetdagen) { kostenOnvolledig = true; continue; }
+      if (t.zonderContract || t.dagenAfname < daysBetween(p.van, p.tot) + 1 || t.dagenGas < daysBetween(p.van, p.tot) + 1) kostenOnvolledig = true;
       betaald += termijnVan(p.van.slice(0, 7)) / 100;
       kosten += t.kosten;
       if (t.geschat) geschat = true;
@@ -478,15 +486,15 @@ export function renderOverzicht(a, staat, opnieuw) {
       volledig++;
     }
     if (volledig) {
-      const saldo = betaald - kosten;
+      const saldo = kostenOnvolledig ? null : betaald - kosten;
       // Losse getallen, geen grafiek: altijd over de hele breedte onder de grafieken.
       termijnKaart = vakKaart(h('h2', { class: 'kaart-titel' }, 'Termijnen en werkelijke kosten'), null,
         h('div', { class: 'kpi-raster' },
           h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, `Betaald (${volledig} mnd)`), h('strong', { class: 'kpi-waarde' }, euro(betaald))),
-          h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, 'Berekende kosten'), h('strong', { class: 'kpi-waarde' }, euro(kosten))),
-          h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, saldo >= 0 ? 'Verwacht terug' : 'Verwacht bijbetalen'),
-            h('strong', { class: `kpi-waarde ${saldo >= 0 ? 'is-goed' : 'is-slecht'}` }, euro(Math.abs(saldo))))),
-        h('p', { class: 'hint' }, `Over de laatste 12 maanden. Een maand zonder ingevuld bedrag telt met het laatst bekende termijnbedrag. Dit is een schatting${geschat ? ' (niet alle dagen zijn compleet)' : ''}; de jaarafrekening van je leverancier is leidend.`));
+          h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, 'Berekende kosten'), h('strong', { class: 'kpi-waarde' }, euro(kostenOnvolledig ? null : kosten))),
+          h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, saldo == null ? 'Verwacht saldo' : saldo >= 0 ? 'Verwacht terug' : 'Verwacht bijbetalen'),
+            h('strong', { class: `kpi-waarde ${saldo == null ? '' : saldo >= 0 ? 'is-goed' : 'is-slecht'}` }, euro(saldo == null ? null : Math.abs(saldo))))),
+        h('p', { class: 'hint' }, `Over de laatste 12 maanden. Een maand zonder ingevuld bedrag telt met het laatst bekende termijnbedrag. ${kostenOnvolledig ? 'Onvoldoende meet- of tariefdekking: berekende kosten en verwacht saldo zijn niet beschikbaar. Betaald betreft de maanden met meetgegevens.' : `Dit is een schatting${geschat ? ' (deels geschatte uurverdeling)' : ''}.`} De jaarafrekening van je leverancier is leidend.`));
     }
   }
 

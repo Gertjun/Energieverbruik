@@ -43,6 +43,12 @@ const tabel = (koppen, rijen) => h('div', { class: 'tabel-wrap' }, h('table', { 
   h('thead', {}, h('tr', {}, koppen.map(([t, cls]) => h('th', { class: cls || '' }, t)))), h('tbody', {}, rijen)));
 const cel = (t, cls = 'num') => h('td', { class: cls }, t);
 const geenGegevens = (titel, tekst) => kaart(titel, h('p', { class: 'muted' }, tekst));
+const dekking = (dagen, aantal) => `${dagen} van ${aantal} dagen bruikbaar; ${dagen === aantal ? 'volledige dekking' : 'resultaat uitsluitend over bruikbare dagen, geen volledig periodetotaal'}`;
+const jaarUitleg = (v, dagen, aantal) => v == null || dagen !== aantal || aantal < 365
+  ? 'geen jaarraming: minimaal een volledig gedekt jaar vereist'
+  : `ongeveer ${euro(v * 365 / aantal)} per jaar`;
+const batterijBesparing = (x, soort) => x.dagen > 0 && x[soort === 'met' ? 'dagenMet' : 'dagenNa'] === x.dagen
+  ? x[soort + 'Voor'] - x[soort + 'Na'] : null;
 const vandaag = () => today();
 /** Balkje met een breedte in procenten (via CSSOM: de Content-Security-Policy staat geen style-attributen toe). */
 function balk(p) { const i = h('i', {}); i.style.width = `${Math.max(1, p).toFixed(1)}%`; return i; }
@@ -129,16 +135,16 @@ const schaalSoort = {
     const nu = reeksen.find((r) => r.jaar === jaar);
     if (!nu) return geenGegevens('Terugleverschaal', 'Nog geen teruglevering bekend in dit jaar.');
     const p = jaarPrognose(a);
-    const verwacht = p.totaal.echt.terug + p.totaal.geschat.terug;
+    const verwacht = p.ontbrekend.terug ? null : p.totaal.echt.terug + p.totaal.geschat.terug;
     const begin = nu.eerste;
     const onvolledig = begin > `${jaar}-01-01`;
-    const status = verwacht > boven ? ['Boven je schaal', 'is-slecht', `${kwh(verwacht - boven)} meer dan de bovengrens`]
+    const status = verwacht == null ? null : verwacht > boven ? ['Boven je schaal', 'is-slecht', `${kwh(verwacht - boven)} meer dan de bovengrens`]
       : verwacht < onder ? ['Onder je schaal', 'is-goed', `${kwh(onder - verwacht)} minder dan de ondergrens: misschien kan een lagere schaal`]
         : ['Binnen je schaal', 'is-goed', `nog ${kwh(boven - verwacht)} ruimte tot de bovengrens`];
     const metC = a.contracten.filter((k) => k.terug?.regeling === 'saldering').sort((x, y) => (x.van < y.van ? 1 : -1))[0];
     const na = contractNaSaldering(a);
     const kostenNu = metC?.terug?.vasteKostenJaar ?? null;
-    const kostenNa = na ? verwacht * (na.terug.kostenPerKwh || 0) : null;
+    const kostenNa = na && verwacht != null ? verwacht * (na.terug.kostenPerKwh || 0) : null;
     const leeg = new Array(366).fill(null);
     const lijn = (v) => leeg.map((_, i) => (i <= 365 ? v : null));
     const grafiek = lijnenGrafiek({
@@ -153,8 +159,8 @@ const schaalSoort = {
       h('p', { class: 'hint' }, `Teruglevering opgeteld vanaf 1 januari, t/m ${fmtDatumKort(a.laatste)}${onvolledig ? ` (gegevens vanaf ${fmtDatumKort(begin)})` : ''}`),
       kpis(
         kpi('Teruggeleverd tot nu', kwh(nu.waarden[dagVanJaar(a.laatste)] ?? nu.totaal), onvolledig ? `vanaf ${fmtDatumKort(begin)}` : `in ${jaar}`),
-        kpi('Verwacht hele jaar', kwh(verwacht), 'met de jaarprognose (rest van het jaar zoals vorig jaar)'),
-        kpi(status[0], `${fmtGetal(onder, 0)}–${fmtGetal(boven, 0)} kWh`, status[2], status[1]),
+        kpi('Verwacht hele jaar', verwacht == null ? '–' : kwh(verwacht), verwacht == null ? 'Onvoldoende terugleveringsgegevens voor een jaarprognose' : 'met de jaarprognose (rest van het jaar zoals vorig jaar)'),
+        status ? kpi(status[0], `${fmtGetal(onder, 0)}–${fmtGetal(boven, 0)} kWh`, status[2], status[1]) : null,
         kostenNu != null ? kpi(`Vaste terugleverkosten ${jaar}`, euro(kostenNu), 'per jaar, bij deze schaal') : null,
         kostenNa != null ? kpi('Terugleverkosten vanaf 2027', euro(kostenNa), `${tarief(na.terug.kostenPerKwh)} per kWh bij ${kwh(verwacht)}; daar staat een vergoeding van ${euro(verwacht * (na.terug.vergoeding || 0))} tegenover`) : null),
       grafiek,
@@ -245,31 +251,33 @@ const batterijSoort = {
     getalVeld('Prijs per kWh (€, geïnstalleerd)', c.btPrijs, (v) => wijzig({ btPrijs: v })),
   ],
   resultaat(a, c, van, tot) {
-    const cap = Number(c.btKwh) || 5; const kw = Math.min(5, cap / 2);
+    const invoer = Number(c.btKwh);
+    const cap = Number.isFinite(invoer) && invoer >= 0 ? invoer : 5; const kw = Math.min(5, cap / 2);
     const r = batterij(a, van, tot, { kwh: cap, kw, rendement: 0.9 });
     const t = r.totaal;
     if (!t.dagen) return geenGegevens('Thuisbatterij', 'Geen dagen met uurgegevens in deze periode.');
-    const met = t.metVoor - t.metNa; const na = t.naVoor - t.naNa;
-    const factor = 365 / (daysBetween(van, tot) + 1);
+    const met = batterijBesparing(t, 'met'); const na = batterijBesparing(t, 'na');
+    const aantal = daysBetween(van, tot) + 1;
+    const jaar = t.dagen === aantal && aantal >= 365 && na != null ? na * 365 / aantal : null;
     const prijs = getal(c.btPrijs, '500') * cap;
     const maanden = r.maanden.filter((m) => m.dagen);
     const grafiek = staafGrafiek({
       labels: maanden.map((m) => m.label), korteLabels: maanden.map((m) => m.kort),
-      waarden: maanden.map((m) => m.naVoor - m.naNa), vergelijk: maanden.map((m) => m.metVoor - m.metNa),
+      waarden: maanden.map((m) => batterijBesparing(m, 'na')), vergelijk: maanden.map((m) => batterijBesparing(m, 'met')),
       fmt: (v, as) => (as ? `€${fmtGetal(v, 0)}` : euro(v)), naam: 'Besparing vanaf 2027', vergelijkNaam: 'Besparing met saldering (nu)', soort: 'kosten',
     });
     const rij = (label, x, cls) => h('tr', { class: cls }, h(cls ? 'th' : 'td', cls ? { scope: 'row' } : {}, label),
-      cel(fmtGetal(x.ontladen, 0)), cel(euro(x.metVoor - x.metNa), `num verberg-smal${besparingKleur(x.metVoor - x.metNa)}`), cel(euro(x.naVoor - x.naNa), `num${besparingKleur(x.naVoor - x.naNa)}`));
+      cel(fmtGetal(x.ontladen, 0)), cel(euro(batterijBesparing(x, 'met')), `num verberg-smal${besparingKleur(batterijBesparing(x, 'met'))}`), cel(euro(batterijBesparing(x, 'na')), `num${besparingKleur(batterijBesparing(x, 'na'))}`));
     return kaart(`Thuisbatterij van ${fmtGetal(cap, 1)} kWh`,
-      h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${t.dagen} dagen met uurgegevens`),
+      h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${dekking(t.dagen, aantal)}. Saldering: ${t.dagenMet}/${t.dagen} dagen; na saldering: ${t.dagenNa}/${t.dagen}. ${r.geenContract} zonder contract.`),
       kpis(
-        kpi('Met saldering (nu)', plusMin(met), 'besparing in deze periode: saldering doet al wat een batterij doet', besparingKleur(met).trim()),
-        kpi('Vanaf 2027', plusMin(na), `in deze periode; ongeveer ${euro(na * factor)} per jaar`, besparingKleur(na).trim()),
-        kpi('Terugverdientijd', jaren(prijs / (na * factor)), `bij ${euro(prijs)} aanschaf, met de regels vanaf 2027`),
-        kpi('Uit de batterij gebruikt', kwh(t.ontladen), `${fmtGetal(r.cycli, 0)} keer vol-leeg; ${kwh(t.geladen)} opgeslagen`)),
+        kpi('Met saldering (nu)', plusMin(met), met == null ? 'onvoldoende tariefdekking' : 'besparing over bruikbare dagen', besparingKleur(met).trim()),
+        kpi('Vanaf 2027', plusMin(na), jaarUitleg(na, t.dagen, aantal), besparingKleur(na).trim()),
+        kpi('Terugverdientijd', jaar == null ? '–' : jaren(prijs / jaar), `bij ${euro(prijs)} aanschaf, met de regels vanaf 2027`),
+        kpi('Uit de batterij gebruikt', kwh(t.ontladen), `${fmtGetal(r.cycli, 1)} equivalente cycli; ${kwh(t.geladen)} aangeboden voor laden`)),
       grafiek,
       tabel([['Maand'], ['Uit batterij (kWh)', 'num'], ['Besparing nu', 'num verberg-smal'], ['Vanaf 2027', 'num']],
-        [rij('Totaal', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
+        [rij(t.dagen === aantal ? 'Totaal' : 'Bruikbare dagen', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
       h('p', { class: 'hint' }, [
         `De app speelt uur voor uur na wat de batterij had gedaan: stroom die je anders teruglevert gaat de batterij in, en zodra je stroom afneemt komt die er weer uit (laden en ontladen met maximaal ${fmtGetal(kw, 1)} kW, 90% rendement heen en terug). `,
         'Met saldering levert dat bijna niets op: een teruggeleverde kWh is dan al evenveel waard als een afgenomen kWh, en je verliest 10% in de batterij. ',
@@ -302,7 +310,8 @@ function dynamischKaart(a, c, van, tot) {
   const r = dynamisch(a, van, tot, beursprijzen(), { opslag, terugOpslag });
   const t = r.totaal;
   if (!r.na) return geenGegevens('Dynamisch contract', 'Er is geen contract met een regeling na saldering. Voeg dat toe bij Instellingen → Tarieven.');
-  if (!t.dagen) return geenGegevens('Dynamisch contract', r.geenPrijs ? `Voor de ${r.geenPrijs} dagen met uurgegevens in deze periode zijn (nog) geen beursprijzen gevonden.` : 'Geen dagen met uurgegevens in deze periode.');
+  const uitsluitingen = `${r.geenUren} zonder volledige uurgegevens, ${r.geenContract} zonder contract, ${r.geenPrijs} zonder volledige beursprijzen, ${r.klokdagen} klokwisseldagen, ${r.geenRegeling} zonder regeling.`;
+  if (!t.dagen) return geenGegevens('Dynamisch contract', `Geen bruikbare dagen. ${uitsluitingen}`);
   const verschil = t.dyn - t.vast;
   const maanden = r.maanden.filter((m) => m.dagen);
   const grafiek = staafGrafiek({
@@ -315,15 +324,15 @@ function dynamischKaart(a, c, van, tot) {
     cel(x.afname ? tarief(x.afEuro / x.afname) : '–', 'num verberg-smal'), cel(x.terug ? tarief(x.teEuro / x.terug) : '–', 'num verberg-smal'));
   const dagen = daysBetween(van, tot) + 1;
   return kaart('Dynamisch contract tegenover je eigen contract',
-    h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${t.dagen} dagen met uurgegevens en beursprijzen${r.geenPrijs ? ` (${r.geenPrijs} ${r.geenPrijs === 1 ? 'dag' : 'dagen'} zonder prijzen overgeslagen)` : ''}`),
+    h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${dekking(t.dagen, dagen)}. ${uitsluitingen}`),
     kpis(
       kpi('Je eigen contract', euro(t.vast), 'stroom afname en teruglevering, met de regels vanaf 2027'),
       kpi('Dynamisch', euro(t.dyn), `gemiddelde beursprijs ${tarief(t.beurs / t.dagen)} per kWh zonder btw`),
-      kpi(verschil <= 0 ? 'Dynamisch goedkoper' : 'Dynamisch duurder', plusMin(verschil), dagen >= 360 ? 'per jaar' : `in deze ${dagen} dagen`, verschil <= 0 ? 'is-goed' : 'is-slecht'),
+      kpi(verschil <= 0 ? 'Dynamisch goedkoper' : 'Dynamisch duurder', plusMin(verschil), `over ${t.dagen} bruikbare dagen`, verschil <= 0 ? 'is-goed' : 'is-slecht'),
       t.negatief > 0.5 ? kpi('Teruggeleverd bij negatieve prijs', kwh(t.negatief), 'dan betaal je bij een dynamisch contract om terug te leveren', 'is-slecht') : null),
     grafiek,
     tabel([['Maand'], ['Eigen contract', 'num'], ['Dynamisch', 'num'], ['Verschil', 'num'], ['Afname per kWh', 'num verberg-smal'], ['Terug per kWh', 'num verberg-smal']],
-      [rij('Totaal', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
+      [rij(t.dagen === dagen ? 'Totaal' : 'Bruikbare dagen', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
     h('p', { class: 'hint' }, [
       'Je echte verbruik per uur, doorgerekend met de uurprijs van de stroombeurs (EPEX, via EnergyZero). ',
       `Afname: (beursprijs + ${tarief(opslag)} inkoopvergoeding) plus 21% btw, plus energiebelasting. Teruglevering: beursprijs min ${tarief(terugOpslag)}; bij een negatieve beursprijs betaal je dus om terug te leveren. `,
@@ -349,8 +358,10 @@ const warmtepompSoort = {
     const r = warmtepomp(a, van, tot, { type: c.wpType, kw: getal(c.wpKw, '4'), afgifte: c.wpAfgifte });
     const t = r.totaal;
     if (!r.fit) return geenGegevens('Warmtepomp', 'Er is geen stooklijn te bepalen (te weinig dagen met gas én temperatuur). Kies een periode met een stookseizoen.');
-    if (!t.dagen) return geenGegevens('Warmtepomp', 'Geen dagen met gas én temperatuur in deze periode.');
-    const factor = 365 / (daysBetween(van, tot) + 1);
+    const uitsluitingen = `${r.geenGas} zonder gas, ${r.geenTemperatuur} zonder temperatuur, ${r.geenContract} zonder contract.`;
+    if (!t.dagen) return geenGegevens('Warmtepomp', `Geen bruikbare dagen. ${uitsluitingen}`);
+    const aantal = daysBetween(van, tot) + 1;
+    const jaar = t.dagen === aantal && aantal >= 365 ? t.besparing * 365 / aantal : null;
     const prijs = getal(c.wpPrijs, '4500');
     const maanden = r.maanden.filter((m) => m.dagen);
     const grafiek = staafGrafiek({
@@ -362,15 +373,15 @@ const warmtepompSoort = {
       cel(fmtGetal(x.gas, 0), 'num verberg-smal'), cel(fmtGetal(x.gasWeg, 0)), cel(fmtGetal(x.kwh, 0)), cel(euro(x.besparing), `num${besparingKleur(x.besparing)}`));
     const volledig = c.wpType === 'volledig';
     return kaart(volledig ? 'Volledig elektrische warmtepomp' : 'Hybride warmtepomp',
-      h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${t.dagen} dagen met gas en temperatuur`),
+      h('p', { class: 'hint' }, `${periodeTekst(van, tot)} · ${dekking(t.dagen, aantal)}. ${uitsluitingen}`),
       kpis(
         kpi('Minder gas', m3(t.gasWeg), `${pct(t.gas ? t.gasWeg / t.gas : 0)} van je ${m3(t.gas)}; ${euro(t.gasEuro)}${volledig ? ` + ${euro(t.vastGas)} vaste gaskosten` : ''}`),
-        kpi('Extra stroom', kwh(t.kwh), `${euro(t.stroomEuro)}; gemiddeld rendement (COP) ${fmtGetal(t.scop, 1)}`),
-        kpi('Besparing', plusMin(t.besparing), `in deze periode; ongeveer ${euro(t.besparing * factor)} per jaar`, besparingKleur(t.besparing).trim()),
-        kpi('Terugverdientijd', jaren(prijs / (t.besparing * factor)), `bij ${euro(prijs)} aanschaf na subsidie`)),
+        kpi('Extra stroom', kwh(t.kwh), `${euro(t.stroomEuro)}; rendement ruimteverwarming (warmte/stroom) ${fmtGetal(t.scop, 1)}`),
+        kpi('Besparing', plusMin(t.besparing), jaarUitleg(t.besparing, t.dagen, aantal), besparingKleur(t.besparing).trim()),
+        kpi('Terugverdientijd', jaar == null ? '–' : jaren(prijs / jaar), `bij ${euro(prijs)} aanschaf na subsidie`)),
       grafiek,
       tabel([['Maand'], ['Gas nu (m³)', 'num verberg-smal'], ['Minder gas (m³)', 'num'], ['Extra stroom (kWh)', 'num'], ['Besparing', 'num']],
-        [rij('Totaal', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
+        [rij(t.dagen === aantal ? 'Totaal' : 'Bruikbare dagen', t, 'jaar-rij'), ...maanden.map((m) => rij(m.label, m))]),
       h('p', { class: 'hint' }, [
         `Uit je stooklijn haalt de app hoeveel gas je voor verwarming gebruikt en hoeveel voor warm water en koken (het vaste deel, ${m3(r.fit.vast, 2)} per dag). `,
         volledig

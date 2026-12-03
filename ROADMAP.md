@@ -3,7 +3,7 @@
 > **Dit bestand (toekomst):** alles wat nog moet of kan gebeuren: wensen, acties en controles voor Geert, en technische aandachtspunten. Het is de enige takenlijst.
 > **Niet hier:** wat al gebouwd is → [`CHANGELOG.md`](CHANGELOG.md); waarom → [`DECISIONS.md`](DECISIONS.md); de stand van nu → [`README.md`](README.md); hoe het in elkaar zit → [`ARCHITECTUUR.md`](ARCHITECTUUR.md).
 
-Bijgewerkt: 20 november 2026 · versie 1.45.5
+Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0 · kandidaat 1.47.0 (niet gepubliceerd)
 
 Elk punt houdt zijn vaste W-nummer (W1, W2, …); een nummer wordt nooit opnieuw gebruikt. Is een punt klaar, dan haal je het hier weg (bij een nieuwe functie zet je het nummer in de changelog bij de versie).
 
@@ -52,4 +52,15 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 - W37 Saldering met tijdvakken is een aanname (zie DECISIONS.md); vergelijken met de volgende jaarafrekening.
 - W38 Bestaande schermen nalopen met de checklist uit `ui-ux-richtlijnen.md` (projectkennis), vooral contrast in licht/donker/Zwart, tekst tot 200% en lege/laad/fout/offline-toestanden; gevonden punten als eigen W-nummers.
 
-Volgende vrije nummer: W39.
+- W39 **Prognoses bij ontbrekende dekking** (WP5.12) — onderscheid gemeten nul en ontbrekende referentiewaarde; controleer ontbrekende contracten en weer-/meetdagen. Toon geen volledig jaar-/maandtotaal, kosten of saldo als de daarvoor vereiste dekking ontbreekt. Voeg synthetische reken- en browserregressies toe; behoud bestaande formules bij volledige dekking en W19/W31 als praktijkcontrole.
+- W40 **Toetsenbordbediening van grafieken** (WP5.8/W38) — bestaande SVG-renderer behouden; bied gelijkwaardige detailbediening met zichtbare focus, logische tabvolgorde en ontbrekende waarden. Test op mobiel en desktop; vergroting en privacymodus via het gedeelde contract na Core-upgrade.
+
+- W41 **Mobiele bediening en Overzicht-dekking** (WP5.6/WP5.16/W38) — 44-px-tikvlakken, focus na hertekenen, reflow, lege grootheden en geen verwacht saldo bij onvoldoende meet-/tariefdekking. Valideer ontgrendelde browserroute en behoud desktopindelingen; fysieke acceptatie blijft open.
+
+- W42 **Scenarioanalyses en dekking** (WP5.14) — onafhankelijke referenties voor batterij, dynamisch contract en warmtepomp; expliciete dekking en geen jaarraming/terugverdientijd uit onvolledige of korte perioden. Klokwisseldagen bij dynamisch niet volledig representabel in huidige prijs-cache; geen opslagwijziging.
+
+- W43 **Integrale aanvullende browserregressie** (WP5.12/WP5.14/WP5.15/WP5.18) — dynamisch/warmtepomp/gasprognose bij ontbrekende dekking; import, terugdraaien, herimporteren en offline lokale vergrendeling/ontgrendeling. Finale pin, koude offline start, fysieke acceptatie en externe sync blijven afzonderlijke poorten.
+
+- W44 **Laatste onafhankelijke mobiele/periodencontrole** (WP5.6/WP5.9/WP5.17/WP5.18) — jaargrens, Historie-focus en app-instellingen; bestaande synthetische Node-prestatiemeting herhalen binnen CI. Finale pin en fysieke meting blijven open.
+
+Volgende vrije nummer: W45.

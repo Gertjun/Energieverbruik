@@ -3,7 +3,7 @@
 > **Dit bestand (heden):** opbouw, aansluiting op PWA-Core, datamodel, conventies en stijl. Bijwerken als een van die dingen verandert.
 > **Niet hier:** wat de app doet en de stand van nu → [`README.md`](README.md); wat nog moet → [`ROADMAP.md`](ROADMAP.md); wat er per versie veranderde → [`CHANGELOG.md`](CHANGELOG.md); waarom → [`DECISIONS.md`](DECISIONS.md).
 
-Bijgewerkt: 20 november 2026 · versie 1.45.5 · PWA-Core v1.3.0 · gegevensversie (schema) 5
+Bijgewerkt: 3 december 2026 · ontwikkelkandidaat 1.47.0 · PWA-Core v1.6.0 · gegevensversie (schema) 5
 
 ## Uitgangspunten
 
@@ -170,3 +170,9 @@ Back-up en export (CSV, JSON) gaan altijd via `saveFile(naam, inhoud, type)` uit
 - `npm install` en dan `npm run test:unit` (unit- en contracttests), `npm run test:e2e` (Playwright: de app start zonder fouten), `node tools/pin.mjs verify` en `node tools/precache.mjs`. Dezelfde stappen draaien op GitHub bij elke pull request (`.github/workflows/test.yml`).
 - Lokaal bekijken: `python3 -m http.server 8080` en open `http://localhost:8080`.
 - Groene tests zijn geen apparaattest: zie CLAUDE.md voor wat je daarnaast met de hand controleert.
+
+### Appvalidator (EA-06)
+
+Opt-in via APP.validatePayload. Structurele vorm van bekende energiecollecties en records vóór Core-opslag/ontgrendeling; oude schema's en minimale tombstones behouden. Datakwaliteitsmeldingen blijven los van de opslaggrens; geen automatische correctie of afwijzing van negatieve numerieke meetwaarden. Core bewaakt toekomstige schema's. Ongeldige lokale payload blijft versleuteld en vergrendeld; herstelkopie uitsluitend na geldig wachtwoord. Zie docs/PWA-FASE-5.md voor bewijs en beperkingen.
+
+Afgeleide gegevens in de UI worden hergebruikt per ontgrendelde Core-revisie; bij verborgen app/lock wordt de afleiding gewist. De Core-snapshotisolatie blijft actief.

@@ -19,16 +19,34 @@ function getal(s, decimaalKomma) {
   return Number.isFinite(v) ? v : null;
 }
 
+function geldigeTijd(tijd, datumControle) {
+  if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]) ([01]\d|2[0-3]):[0-5]\d/.test(tijd || '')) {
+    return false;
+  }
+  const datum = tijd.slice(0, 10);
+  // Alleen de kalendercontrole hergebruiken binnen deze import. De syntactische
+  // controle van uur/minuut blijft per regel verplicht, ook bij dezelfde dag.
+  if (datumControle.datum !== datum) {
+    datumControle.datum = datum;
+    datumControle.geldig = addDays(datum, 0) === datum;
+  }
+  return datumControle.geldig;
+}
+
 /**
  * Leest de CSV-tekst. Geeft { soort, dagen, onvolledig, gatDagen, vanaf, tot }
  * of gooit een fout met een begrijpelijke melding.
  */
 export function leesHomeWizard(tekst) {
-  const regels = tekst.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (regels.length < 2) throw new Error('Het bestand is leeg.');
-  const sep = regels[0].includes(';') && !regels[0].includes(',') ? ';' : ',';
+  const regels = tekst.replace(/^﻿/, '').split(/\r?\n/);
+  const kopIndex = regels.findIndex((regel) => regel.trim());
+  if (kopIndex < 0 || !regels.some((regel, index) => index > kopIndex && regel.trim())) {
+    throw new Error('Het bestand is leeg.');
+  }
+  const kopregel = regels[kopIndex];
+  const sep = kopregel.includes(';') && !kopregel.includes(',') ? ';' : ',';
   const decimaalKomma = sep === ';';
-  const kop = splitRegel(regels[0], sep).map((k) => k.toLowerCase());
+  const kop = splitRegel(kopregel, sep).map((k) => k.toLowerCase());
   const kol = (naam) => kop.findIndex((k) => k.startsWith(naam));
 
   const iTijd = kol('time');
@@ -51,13 +69,16 @@ export function leesHomeWizard(tekst) {
   const standen = new Map();
   const tijden = new Set();
   const ongeldig = { aantal: 0, voorbeelden: [] };
-  let dubbeleTijden = 0; let leeg = 0;
+  let dubbeleTijden = 0; let leeg = 0; let gegevensregels = 0;
+  const datumControle = { datum: null, geldig: false };
   const fout = (nr) => { ongeldig.aantal++; if (ongeldig.voorbeelden.length < 5) ongeldig.voorbeelden.push(`regel ${nr}`); };
-  for (let nr = 1; nr < regels.length; nr++) {
+  for (let nr = kopIndex + 1; nr < regels.length; nr++) {
     const regel = regels[nr];
+    if (!regel.trim()) continue;
+    gegevensregels++;
     const v = splitRegel(regel, sep);
     const tijd = v[iTijd];
-    if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(tijd || '')) { fout(nr + 1); continue; }
+    if (!geldigeTijd(tijd, datumControle)) { fout(nr + 1); continue; }
     const waarden = kolommen.map((groep) => {
       let som = 0;
       for (const i of groep) {
@@ -89,7 +110,13 @@ export function leesHomeWizard(tekst) {
     const uurSleutel = tijd.slice(0, 13);
     if (!standen.has(uurSleutel)) standen.set(uurSleutel, waarden);
   }
-  if (!standen.size) throw new Error('Er staan geen meterstanden in dit bestand.');
+  if (!standen.size) {
+    if (ongeldig.aantal) {
+      throw new Error(`Er staan geen geldige meterstanden in dit bestand. ${ongeldig.aantal} ` +
+        `afgewezen: ${ongeldig.voorbeelden.join(', ')}.`);
+    }
+    throw new Error('Er staan geen meterstanden in dit bestand.');
+  }
 
   const res = standenNaarDagen(standen, soort);
   if (pieken.size) {
@@ -98,7 +125,7 @@ export function leesHomeWizard(tekst) {
       if (p && p.hoogste >= 0) d.piek = { f: p.f.map(Math.round), t: p.t, som: Math.round(p.som) };
     }
   }
-  return { ...res, regels: regels.length - 1, ongeldig, dubbeleTijden, leeg };
+  return { ...res, regels: gegevensregels, ongeldig, dubbeleTijden, leeg };
 }
 
 /**

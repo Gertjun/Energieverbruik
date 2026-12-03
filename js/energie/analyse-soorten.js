@@ -80,7 +80,7 @@ const salderingSoort = {
       naam: 'Na einde saldering', vergelijkNaam: 'Met saldering (nu)', soort: 'kosten',
     });
     const rij = (label, x, cls) => h('tr', { class: cls }, h(cls ? 'th' : 'td', cls ? { scope: 'row' } : {}, label),
-      h('td', { class: 'num verberg-smal' }, `${fmtGetal(x.afname, 0)} / ${fmtGetal(x.terug, 0)}`),
+      h('td', { class: 'num verberg-smal' }, `${x.afname == null ? '–' : fmtGetal(x.afname, 0)} / ${x.terug == null ? '–' : fmtGetal(x.terug, 0)}`),
       h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, x.dagen ? euro(x.met) : '–'),
       h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, x.dagen ? euro(x.na) : '–'),
       h('td', { class: `num${x.dagen && x.na - x.met > 0 ? ' plus' : x.dagen && x.na - x.met < 0 ? ' min' : ''}` }, x.dagen ? plus(x.na - x.met) : '–'));
@@ -336,24 +336,26 @@ const prognoseSoort = {
   resultaat(a) {
     const p = jaarPrognose(a);
     const e = p.totaal.echt; const g = p.totaal.geschat;
-    const som = (k) => e[k] + g[k];
+    const som = (k) => p.ontbrekend[k] ? null : e[k] + g[k];
     const vj = totaal(a, `${Number(p.jaar) - 1}-01-01`, `${Number(p.jaar) - 1}-12-31`);
     const vjStroom = vj.dagenAfname >= 360; const vjGas = vj.dagenGas >= 360;
     const kpi = (titel, waarde, uitleg, cls = '') => h('div', { class: 'kpi' }, h('span', { class: 'kpi-titel' }, titel), h('strong', { class: `kpi-waarde ${cls}` }, waarde), h('span', { class: 'kpi-verschil muted' }, uitleg));
-    const uitleg = (volledig, v, w, bekend, fmt) => (volledig && w
+    const uitleg = (volledig, v, w, bekend, fmt) => (v == null ? 'Onvoldoende gegevens voor het hele jaar' : volledig && w
       ? `vorig jaar ${fmt(w)} (${v > w ? '+' : '−'}${fmtGetal(Math.abs((v - w) / w) * 100, 0)}%)`
       : `al bekend: ${fmt(bekend)}`);
-    const kwh = (v) => `${fmtGetal(v, 0)} kWh`;
-    const saldo = p.termijnen != null ? p.termijnen - som('kosten') : null;
+    const kwh = (v) => v == null ? '–' : `${fmtGetal(v, 0)} kWh`;
+    const gas = (v) => v == null ? '–' : m3(v, 0);
+    const geld = (v) => v == null ? '–' : euro(v);
+    const saldo = p.termijnen != null && som('kosten') != null ? p.termijnen - som('kosten') : null;
     const kpis = h('div', { class: 'kpi-raster analyse-kpi prognose-kpi' },
       kpi('Stroom afgenomen', kwh(som('afname')), uitleg(vjStroom, som('afname'), vj.afname, e.afname, kwh)),
       kpi('Teruggeleverd', kwh(som('terug')), uitleg(vjStroom, som('terug'), vj.terug, e.terug, kwh)),
-      kpi('Gas', m3(som('gas'), 0), uitleg(vjGas, som('gas'), vj.gas, e.gas, (v) => m3(v, 0))),
-      kpi('Kosten (incl. vaste kosten)', euro(som('kosten')), uitleg(vjStroom && vjGas, som('kosten'), vj.kosten, e.kosten, euro)),
+      kpi('Gas', gas(som('gas')), uitleg(vjGas, som('gas'), vj.gas, e.gas, gas)),
+      kpi('Kosten (incl. vaste kosten)', geld(som('kosten')), uitleg(vjStroom && vjGas && !vj.zonderContract, som('kosten'), vj.kosten, e.kosten, geld)),
       p.termijnen != null ? kpi('Termijnen dit jaar', euro(p.termijnen), p.termijnenIngevuld < 12 ? `${p.termijnenIngevuld} van 12 maanden ingevuld, de rest met het laatste bedrag` : '12 maanden') : null,
       saldo != null ? kpi(saldo >= 0 ? 'Verwacht terug' : 'Verwacht bijbetalen', euro(Math.abs(saldo)), 'termijnen min verwachte kosten', saldo >= 0 ? 'is-goed' : 'is-slecht') : null);
     // Per maand de opbouw van de kosten: gas onderaan, stroom erop (elk inclusief hun eigen vaste kosten).
-    const grafiek = stapelGrafiek({
+    const grafiek = p.ontbrekend.kosten ? h('p', { class: 'hint' }, 'Kostengrafiek niet beschikbaar: onvolledige meetreferentie of tariefdekking.') : stapelGrafiek({
       labels: p.maanden.map((m) => fmtMaand(m.maand)), korteLabels: p.maanden.map((m) => fmtMaandKort(m.maand)),
       delen: [
         { naam: 'Gas', soort: 'gas', waarden: p.maanden.map((m) => m.echt.kostenGas + m.geschat.kostenGas) },
@@ -365,16 +367,17 @@ const prognoseSoort = {
     const rij = (label, x, cls) => h('tr', { class: cls }, h(cls ? 'th' : 'td', cls ? { scope: 'row' } : {}, label),
       h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, fmtGetal(x.afname, 0)),
       h('td', { class: `num verberg-smal${x.geschat ? ' is-geschat' : ''}` }, fmtGetal(x.terug, 0)),
-      h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, fmtGetal(x.gas, 0)),
-      h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, euro(x.kosten)));
-    const samen = (m) => ({ afname: m.echt.afname + m.geschat.afname, terug: m.echt.terug + m.geschat.terug, gas: m.echt.gas + m.geschat.gas, kosten: m.echt.kosten + m.geschat.kosten, geschat: m.geschat.dagenGeschat > 0 });
+      h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, x.gas == null ? '–' : fmtGetal(x.gas, 0)),
+      h('td', { class: `num${x.geschat ? ' is-geschat' : ''}` }, geld(x.kosten)));
+    const samen = (m) => ({ ...Object.fromEntries(['afname', 'terug', 'gas', 'kosten'].map((k) => [k, m.ontbrekend[k] ? null : m.echt[k] + m.geschat[k]])), geschat: m.geschat.dagenGeschat > 0 });
     const tabel = h('div', { class: 'tabel-wrap' }, h('table', { class: 'tabel tabel-analyse' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Maand'), h('th', { class: 'num' }, 'Afname (kWh)'), h('th', { class: 'num verberg-smal' }, 'Terug (kWh)'), h('th', { class: 'num' }, 'Gas (m³)'), h('th', { class: 'num' }, 'Kosten'))),
       h('tbody', {}, rij(`Heel ${p.jaar}`, { afname: som('afname'), terug: som('terug'), gas: som('gas'), kosten: som('kosten'), geschat: g.dagenGeschat > 0 }, 'jaar-rij'),
         p.maanden.map((m) => rij(fmtMaand(m.maand), samen(m))))));
     const hoe = Object.entries(p.hoe).map(([k, n]) => `${k} (${n}×)`).join(', ');
     return kaart(`Jaarprognose ${p.jaar}`,
-      h('p', { class: 'hint' }, `Bekend t/m ${fmtDatumKort(a.laatste)} (${e.dagenEcht} dagen); ${g.dagenGeschat} dagen geschat.`),
+      h('p', { class: 'hint' }, `Bekend t/m ${fmtDatumKort(a.laatste)} (${e.dagenEcht} dagen); ${g.dagenGeschat} dagen niet volledig gemeten.`),
+      Object.values(p.ontbrekend).some(Boolean) ? h('p', { class: 'hint' }, `Ontbrekende dagwaarden: stroom ${p.ontbrekend.afname}, teruglevering ${p.ontbrekend.terug}, gas ${p.ontbrekend.gas}; dagen zonder contract ${p.ontbrekend.zonderContract}. Onvolledige totalen en het verwachte saldo worden niet getoond.`) : null,
       kpis, grafiek, tabel,
       h('p', { class: 'hint' }, [
         'Voor dagen die nog moeten komen (en dagen zonder gegevens) schat de app het verbruik: stroom zoals dezelfde dag vorig jaar, gas met je stooklijn bij de temperatuur van dezelfde dag vorig jaar (dus bij een normaal jaar zoals vorig jaar). ',

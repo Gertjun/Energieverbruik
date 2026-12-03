@@ -606,7 +606,7 @@ export function jaarPrognose(a) {
     if (!(maat in recent)) {
       let som = 0; let n = 0;
       for (const d of eachDay(addDays(a.laatste, -27), a.laatste)) { const v = dagWaarde(a, maat, d); if (v != null) { som += v; n++; } }
-      recent[maat] = n ? som / n : 0;
+      recent[maat] = n ? som / n : null;
     }
     return recent[maat];
   };
@@ -620,35 +620,48 @@ export function jaarPrognose(a) {
     if (vj != null) return { v: vj, hoe: 'vorig jaar' };
     const m = gemVanMaand(maat, d.slice(5, 7));
     if (m != null) return { v: m, hoe: 'maandgemiddelde' };
-    return { v: gemRecent(maat), hoe: 'laatste 4 weken' };
+    const v = gemRecent(maat);
+    return { v, hoe: v == null ? null : 'laatste 4 weken' };
   };
 
   const maanden = [];
   const leeg = () => ({ afname: 0, terug: 0, gas: 0, kosten: 0, kostenStroom: 0, kostenGas: 0, dagenEcht: 0, dagenGeschat: 0 });
+  const leegDekking = () => ({ afname: 0, terug: 0, gas: 0, kosten: 0, zonderContract: 0 });
   const totaalT = { echt: leeg(), geschat: leeg() };
+  const ontbrekend = leegDekking();
   const hoe = {};
   for (let m = 1; m <= 12; m++) {
     const mk = `${jaar}-${String(m).padStart(2, '0')}`;
-    const t = { maand: mk, echt: leeg(), geschat: leeg() };
+    const t = { maand: mk, echt: leeg(), geschat: leeg(), ontbrekend: leegDekking() };
     for (const d of eachDay(`${mk}-01`, new Date(Date.UTC(Number(jaar), m, 0)).toISOString().slice(0, 10))) {
       const x = a.perDag.get(d);
       const heeftStroom = x?.dag?.afname != null; const heeftGas = x?.dag?.gas != null;
       const dag = { datum: d };
       for (const maat of ['afname', 'terug']) {
         if (heeftStroom) dag[maat] = dagWaarde(a, maat, d);
-        else { const s = schat(maat, d); dag[maat] = s.v; hoe[s.hoe] = (hoe[s.hoe] || 0) + 1; }
+        else { const s = schat(maat, d); dag[maat] = s.v; if (s.hoe) hoe[s.hoe] = (hoe[s.hoe] || 0) + 1; }
       }
-      if (heeftGas) dag.gas = x.dag.gas; else { const s = schat('gas', d); dag.gas = s.v; hoe[s.hoe] = (hoe[s.hoe] || 0) + 1; }
+      if (heeftGas) dag.gas = x.dag.gas; else { const s = schat('gas', d); dag.gas = s.v; if (s.hoe) hoe[s.hoe] = (hoe[s.hoe] || 0) + 1; }
       const echt = heeftStroom && heeftGas;
       const doel = echt ? t.echt : t.geschat;
-      const kosten = echt ? x.kosten : kostenDag({ ...(x?.dag || {}), ...dag }, contractOp(a.contracten, d), a.profielen);
-      doel.afname += dag.afname; doel.terug += dag.terug; doel.gas += dag.gas; doel.kosten += kosten.totaal;
-      // Verdeling stroom/gas, elk met hun eigen vaste kosten (stroom = afname + teruglevering + vast stroom).
-      const kGas = (kosten.gas || 0) + (kosten.vastGas || 0);
-      doel.kostenGas += kGas; doel.kostenStroom += kosten.totaal - kGas;
+      const contract = contractOp(a.contracten, d);
+      for (const maat of ['afname', 'terug', 'gas']) {
+        if (dag[maat] == null) t.ontbrekend[maat]++;
+        else doel[maat] += dag[maat];
+      }
+      if (!contract) t.ontbrekend.zonderContract++;
+      // Onbekend verbruik en ontbrekende contracten zijn geen nul euro.
+      if (!contract || ['afname', 'terug', 'gas'].some((maat) => dag[maat] == null)) t.ontbrekend.kosten++;
+      else {
+        const kosten = echt ? x.kosten : kostenDag({ ...(x?.dag || {}), ...dag }, contract, a.profielen);
+        doel.kosten += kosten.totaal;
+        const kGas = (kosten.gas || 0) + (kosten.vastGas || 0);
+        doel.kostenGas += kGas; doel.kostenStroom += kosten.totaal - kGas;
+      }
       if (echt) doel.dagenEcht++; else doel.dagenGeschat++;
     }
     for (const k of ['echt', 'geschat']) for (const [veld, v] of Object.entries(t[k])) totaalT[k][veld] += v;
+    for (const k of Object.keys(ontbrekend)) ontbrekend[k] += t.ontbrekend[k];
     maanden.push(t);
   }
   // Termijnen: ingevuld per maand van dit jaar; voor maanden zonder bedrag het laatst bekende termijnbedrag.
@@ -659,7 +672,7 @@ export function jaarPrognose(a) {
     const tm = a.maanden.get(t.maand)?.termijn;
     if (tm != null) { termijnen += tm / 100; termijnenIngevuld++; } else if (laatsteTermijn != null) termijnen += laatsteTermijn / 100;
   }
-  return { jaar, maanden, totaal: totaalT, fit, hoe, termijnen: laatsteTermijn != null ? termijnen : null, termijnenIngevuld };
+  return { jaar, maanden, totaal: totaalT, ontbrekend, fit, hoe, termijnen: laatsteTermijn != null ? termijnen : null, termijnenIngevuld };
 }
 
 // ---------- Uitgesloten perioden ----------

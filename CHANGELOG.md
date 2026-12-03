@@ -3,6 +3,11 @@
 > **Dit bestand (verleden):** per versie in gewone taal wat er voor Geert veranderde, met de W-nummers uit de roadmap. Nieuwste bovenaan.
 > **Niet hier:** waarom → [`DECISIONS.md`](DECISIONS.md); wat nog moet → [`ROADMAP.md`](ROADMAP.md).
 
+## 1.47.0 – ontwikkelkandidaat (niet gepubliceerd)
+
+- Core 1.6.0; schema 5 en opslagidentiteit behouden. Payloadvalidatie vóór opslag/sync, versleutelde herstelroute, thema's, privacymodus, grafiekvergroting en synchronisatiedetails. Bronprioriteit, importundo en meetwaardeberekeningen behouden.
+- Echte offline import/heropening na upgrade en vergelijkende prestatieproeven. Technisch gevalideerde broncommit `763fa7a6ce7dd86882f13e050bd7cbc7fc065297`: [CI #111](https://github.com/Gertjun/Energieverbruik/actions/runs/47200014530) groen (159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, echte upgrade/offline import, pin/precache). [Portfolio-compatibiliteit #3](https://github.com/Gertjun/PWA-Core/actions/runs/47211374216) geslaagd op dezelfde broncommit. D1/D3 inclusief beperkingen, geen fysieke acceptatie.
+
 ## 1.46.0 – 2026-11-25
 
 - PWA-Core v1.4.0: koppel een nieuw apparaat met een QR-code of tekstcode zonder pincode of kluiswachtwoord. De code geeft volledige toegang; deel hem uitsluitend met je eigen apparaat. Oude codes blijven werken.

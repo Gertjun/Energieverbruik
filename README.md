@@ -21,15 +21,9 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 
 ## Stand
 
-Bijgewerkt: 25 november 2026 · migratie-PR **1.46.0** met PWA-Core v1.4.0; praktijktest nog open. Dit blok wordt aan het eind van elke sessie overschreven.
+Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0/Core 1.4.0; ontwikkelkandidaat 1.47.0/Core 1.6.0 in [PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Technisch gevalideerde broncommit `763fa7a6ce7dd86882f13e050bd7cbc7fc065297`: [CI #111](https://github.com/Gertjun/Energieverbruik/actions/runs/47200014530) groen (159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, echte upgrade/offline import, pin/precache). [Portfolio-compatibiliteit #3](https://github.com/Gertjun/PWA-Core/actions/runs/47211374216) geslaagd op dezelfde broncommit. Schema 5, opslagprefix en synchronisatiepad behouden. D1/D3: gedocumenteerde prestatieafwijkingen inclusief beperkingen geaccepteerd; geen universele snelheidsclaim. Fysieke praktijkcontrole na publicatie; geen merge, formele kandidaatacceptatie of publicatie. Zie [fasebewijs](docs/PWA-FASE-5.md).
 
-- De documenten zijn omgezet naar de uniforme opbouw van al Geerts apps: `ARCHITECTUUR.md` is nieuw, de roadmap gebruikt W-nummers, de besluiten D-nummers en `CLAUDE.md` volgt de werkwijze met branch en pull request. Geen nieuwe appversie (alleen documenten).
-- Nieuwe ontwerpregels in de projectkennis: `ui-ux-richtlijnen.md`. ARCHITECTUUR.md verwijst ernaar en noemt de bewuste afwijkingen (D53). Nog niet nagelopen of de bestaande schermen aan de checklist voldoen (ROADMAP W38).
-- PWA-Core v1.3.0 met apparaatkoppeling (PR #10), beveiligde XLSX-import (PR #11) en versie 1.45.5 (PR #12) zijn gemerged. Bij PR #11 slaagden 123 unit tests, de Playwright-test, build en deploy.
-- Praktijktests op echte apparaten na deze versies zijn nog niet vastgelegd; groene tests zijn geen apparaattest.
-- Automatische zonne-opbrengst via SolarEdge doet nog niets: er is nog geen API-sleutel (ROADMAP W7 en W8).
-- PWA-Core v1.4.0: gedeelde QR-koppeling zonder PIN of wachtwoord, bestaande v2-codes blijven ondersteund. De code geeft volledige toegang (Core D25). CI en fysieke acceptatie van deze appupdate nog te bevestigen.
-- Afwijkingen van de gedeelde kern: geen (zie `ARCHITECTUUR.md`).
+- SolarEdge-automatisering wacht op de API-sleutel (W7/W8); W38 en niet uitgevoerde fysieke controles blijven zichtbaar in de roadmap. Afwijkingen van de gedeelde kern: geen.
 
 ## Wat de app doet
 

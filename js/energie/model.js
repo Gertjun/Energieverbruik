@@ -33,6 +33,17 @@ export function migrate(data) {
   return data;
 }
 
+/** Alleen vastgelegde app-mutaties; geen afgeleide cijfers, sync- of systeemtijden. */
+export function getMutationTimestamp(data) {
+  let last = 0;
+  const include = t => { if (Number.isFinite(t) && t > last) last = t; };
+  for (const key of COLLECTIES) {
+    for (const record of Array.isArray(data?.[key]) ? data[key] : []) include(record?.updatedAt);
+  }
+  include(data?.instellingen?.updatedAt);
+  return last || null;
+}
+
 export function merge(local, remote) {
   const out = { ...remote, ...local, schema: Math.max(local.schema || 0, remote.schema || 0) };
   for (const k of COLLECTIES) out[k] = mergeCollections(local[k], remote[k]);
@@ -64,6 +75,17 @@ export function upsert(list, id, velden) {
 
 let cache = { data: null };
 
+// De gevalideerde Core-kluis geeft defensieve kopieën terug. De app mag haar
+// afleiding alleen binnen een ontgrendelde sessie en dezelfde revisie hergebruiken.
+export function afgeleidVoorRevisie(revision, leesData) {
+  if (cache.data && cache.revision === revision) return cache;
+  const resultaat = afgeleid(leesData());
+  resultaat.revision = revision;
+  return resultaat;
+}
+
+export function wisAfgeleid() { cache = { data: null }; }
+
 export function afgeleid(data) {
   if (cache.data === data) return cache;
   const dagen = alive(data.dagen).sort((a, b) => (a.datum < b.datum ? -1 : 1));
@@ -92,7 +114,7 @@ export function afgeleid(data) {
 
 const leegTotaal = () => ({
   afname: 0, terug: 0, gas: 0, kosten: 0, kostenStroom: 0, kostenGas: 0, kostenVast: 0,
-  graaddagen: 0, gasStookdagen: 0, dagen: 0, dagenAfname: 0, dagenGas: 0, geschat: false, zonderContract: false,
+  graaddagen: 0, gasStookdagen: 0, dagen: 0, meetdagen: 0, dagenAfname: 0, dagenGas: 0, geschat: false, zonderContract: false,
 });
 
 /** Totalen over de dagen van `van` t/m `tot`. */
@@ -103,6 +125,7 @@ export function totaal(a, van, tot) {
     if (!x) continue;
     const { dag, kosten } = x;
     t.dagen++;
+    if (dag.afname != null || dag.terug != null || dag.gas != null) t.meetdagen++;
     if (dag.afname != null) { t.afname += dag.afname; t.terug += dag.terug || 0; t.dagenAfname++; }
     if (dag.gas != null) {
       t.gas += dag.gas; t.dagenGas++;
