@@ -41,6 +41,8 @@ test('WP5.17: vergelijk versleutelde import en periodestappen '+dagen+' dagen',a
       await expect(kpi).toHaveText('6,0 kWh');
       const terug=root.locator('.tijd-nav').getByRole('button',{name:'Vorige dag',exact:true});
       const vooruit=root.locator('.tijd-nav').getByRole('button',{name:'Volgende dag',exact:true});
+      const titel=root.locator('.tijd-nav h2');
+      const eindTitel=await titel.textContent();
       const periodMs=[];
       for(let j=0;j<13;j++){
         t=performance.now();
@@ -48,22 +50,61 @@ test('WP5.17: vergelijk versleutelde import en periodestappen '+dagen+' dagen',a
         await expect(kpi).toHaveText('6,0 kWh');
         await page.locator('.app-root').evaluate(el=>el.offsetHeight);
         const ms=performance.now()-t;
+        // De KPI is op iedere synthetische dag gelijk; bewijs daarom ook
+        // expliciet dat werkelijk naar de vorige dag is genavigeerd.
+        await expect(titel).not.toHaveText(eindTitel);
+        await expect(vooruit).toBeEnabled();
         await vooruit.click();
         await expect(kpi).toHaveText('6,0 kWh');
+        await expect(titel).toHaveText(eindTitel);
         if(j>=3)periodMs.push(ms);
       }
+      await expect(vooruit).toBeDisabled();
+      // Apart diagnostisch pad, na de oorspronkelijke gebruikersmeting.
+      // Directe DOM-klik gebruikt de echte app-handler, maar zonder
+      // Playwright actionability/scroll/IPC. Meet synchrone handler en
+      // geforceerde layout afzonderlijk; geen vervanging van periodMs.
+      const diagnostic=await root.evaluate(async el=>{
+        const vault=await import(new URL('js/core/vault.js',location.href).href);
+        await vault.flush();
+        const revisionBefore=vault.getRevision();
+        const startTitle=el.querySelector('.tijd-nav h2').textContent;
+        const readKpi=()=>[...el.querySelectorAll('.kpi')].find(x=>x.querySelector('.kpi-titel')?.textContent==='Stroom afgenomen')?.querySelector('.kpi-waarde')?.textContent;
+        const readTitle=()=>el.querySelector('.tijd-nav h2').textContent;
+        const records=[];
+        for(let j=0;j<13;j++){
+          const back=el.querySelector('.tijd-nav button[aria-label="Vorige dag"]');
+          if(!back||back.disabled)throw Error('Vorige dag niet beschikbaar');
+          const start=performance.now();
+          back.click();
+          const rendered=performance.now();
+          void el.offsetHeight;
+          const laidOut=performance.now();
+          const previousTitle=readTitle();
+          const next=el.querySelector('.tijd-nav button[aria-label="Volgende dag"]');
+          if(previousTitle===startTitle||readKpi()!=='6,0 kWh'||!next||next.disabled)throw Error('Dagstap niet equivalent');
+          next.click();
+          void el.offsetHeight;
+          if(readTitle()!==startTitle||readKpi()!=='6,0 kWh')throw Error('Dagreset niet equivalent');
+          if(j>=3)records.push({handlerMs:rendered-start,layoutMs:laidOut-rendered,directMs:laidOut-start,previousTitle});
+        }
+        if(vault.getRevision()!==revisionBefore)throw Error('Presentatieactie muteert kluis');
+        const median=key=>{const a=records.map(x=>x[key]).sort((a,b)=>a-b);return(a[4]+a[5])/2};
+        return {handlerMs:median('handlerMs'),layoutMs:median('layoutMs'),directMs:median('directMs'),records,revisionBefore,startTitle};
+      });
+      await expect(titel).toHaveText(eindTitel);
       await expect(vooruit).toBeDisabled();
       const nodes=await root.evaluate(el=>el.querySelectorAll('*').length);
       expect(errors).toEqual([]);
       const sorted=periodMs.slice().sort((a,b)=>a-b);
-      return {startupMs,setupMs,importMs,periodMs:(sorted[4]+sorted[5])/2,periodSamples:periodMs,nodes,requests:requests.length,requestPaths:requests,external:requests.filter(u=>u.startsWith('http')).length,day:await kpi.textContent()};
+      return {startupMs,setupMs,importMs,periodMs:(sorted[4]+sorted[5])/2,periodSamples:periodMs,handlerMs:diagnostic.handlerMs,layoutMs:diagnostic.layoutMs,directMs:diagnostic.directMs,diagnostic,nodes,requests:requests.length,requestPaths:requests,external:requests.filter(u=>u.startsWith('http')).length,day:await kpi.textContent()};
     }finally{await context.close()}
   }
   for(let i=0;i<5;i++)for(const variant of i%2===0?['baseline','candidate']:['candidate','baseline'])samples[variant].push(await measure(variant,i));
   const summary={};
   for(const [variant,values] of Object.entries(samples)){
     summary[variant]={};
-    for(const k of ['startupMs','setupMs','importMs','periodMs','nodes','requests','external']){
+    for(const k of ['startupMs','setupMs','importMs','periodMs','handlerMs','layoutMs','directMs','nodes','requests','external']){
       const t=values.map(v=>v[k]).sort((a,b)=>a-b);summary[variant][k]={min:t[0],median:t[2],max:t[4]};
     }
   }
