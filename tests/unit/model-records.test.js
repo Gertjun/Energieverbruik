@@ -103,4 +103,6 @@ test('periodetotaal onderscheidt contractwissel, ontbrekende meetdag en dag zond
   assert.equal(ongedekt.afname, 12);
   assert.equal(ongedekt.zonderContract, true);
   assert.equal(ongedekt.kosten, gedekt.kosten);
+  upsert(data.dagen, dagId('2027-01-02'), { datum: '2027-01-02', opmerking: 'Alleen een opmerking' });
+  assert.equal(totaal(afgeleid({ ...data }), '2026-12-31', '2027-01-03').meetdagen, 3);
 });

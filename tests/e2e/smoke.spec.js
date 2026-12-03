@@ -95,6 +95,7 @@ test('Overzicht maakt ontbrekende meetdagen en een ontbrekend contract zichtbaar
     for (const datum of ['2024-01-01', '2024-01-03']) {
       upsert(data.dagen, dagId(datum), { datum, afname: 4, terug: 0 });
     }
+    upsert(data.dagen, dagId('2024-01-02'), { datum: '2024-01-02', opmerking: 'Alleen een opmerking' });
     const host = document.createElement('section');
     host.id = 'test-periode-dekking';
     host.append(...renderOverzicht(afgeleid(data), { periode: 'maand' }, () => {}));

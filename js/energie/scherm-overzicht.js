@@ -294,8 +294,8 @@ export function renderOverzicht(a, staat, opnieuw) {
       kpi('Teruggeleverd', of(nu, 'terug', 'terug'), fmtKwh, of(toen, 'terug', 'terug'), 'hoger'),
       kpi('Gas', of(nu, 'gas', 'gas'), fmtM3, of(toen, 'gas', 'gas')),
       kpi('Kosten', of(nu, 'kosten', 'kosten'), euro, of(toen, 'kosten', 'kosten'))),
-    nu.dagen < kalenderdagen ? h('p', { class: 'hint' },
-      `Er zijn meetgegevens voor ${nu.dagen} van ${kalenderdagen} dagen in deze periode. Totalen gebruiken de beschikbare dagen.`) : null,
+    nu.meetdagen < kalenderdagen ? h('p', { class: 'hint' },
+      `Er zijn meetgegevens voor ${nu.meetdagen} van ${kalenderdagen} dagen in deze periode. Totalen gebruiken de beschikbare dagen.`) : null,
     nu.zonderContract ? h('p', { class: 'hint' },
       'Voor minstens één meetdag ontbreekt een tariefcontract. Het kostentotaal is daarom niet beschikbaar.') :
       nu.geschat ? h('p', { class: 'hint' }, 'Kosten deels geschat: voor sommige dagen is geen uurverdeling bekend.') : null);

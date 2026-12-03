@@ -92,7 +92,7 @@ export function afgeleid(data) {
 
 const leegTotaal = () => ({
   afname: 0, terug: 0, gas: 0, kosten: 0, kostenStroom: 0, kostenGas: 0, kostenVast: 0,
-  graaddagen: 0, gasStookdagen: 0, dagen: 0, dagenAfname: 0, dagenGas: 0, geschat: false, zonderContract: false,
+  graaddagen: 0, gasStookdagen: 0, dagen: 0, meetdagen: 0, dagenAfname: 0, dagenGas: 0, geschat: false, zonderContract: false,
 });
 
 /** Totalen over de dagen van `van` t/m `tot`. */
@@ -103,6 +103,7 @@ export function totaal(a, van, tot) {
     if (!x) continue;
     const { dag, kosten } = x;
     t.dagen++;
+    if (dag.afname != null || dag.terug != null || dag.gas != null) t.meetdagen++;
     if (dag.afname != null) { t.afname += dag.afname; t.terug += dag.terug || 0; t.dagenAfname++; }
     if (dag.gas != null) {
       t.gas += dag.gas; t.dagenGas++;
