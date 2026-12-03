@@ -439,3 +439,30 @@ dialog.sheet.settings[data-mode="page"]:has(.app-settings:not([hidden])) { max-w
   .prijs-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 }
+
+/* WP5.6/WP5.16: appbediening en reflow; de Core-stijlen blijven ongewijzigd. */
+.kpi-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+  .kpi-raster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .analyse-kpi, .prognose-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.kpi-waarde, .kpi-titel, .kpi-verschil, .grafiek-info, .kaart-titel { overflow-wrap: anywhere; }
+.kaart-wissel, .kaart-kop > *, .tabel-wrap { min-width: 0; }
+.kaart .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kaart .field-row.drie { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kaart .field input, .kaart .field select, .kaart .field textarea { min-width: 0; }
+.tabel-wrap:focus-visible, .kaart .segmented button:focus-visible, .keuzes .segmented button:focus-visible, .jaar-knop:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+@media (max-width: 699px), (pointer: coarse) {
+  .kaart-wissel .segmented button, .keuzes .segmented button, .jaar-knop,
+  .kaart .btn-small, .tijd-nav .link-knop, .kaart .weergave-keuze .segmented button { min-height: var(--tap, 44px); }
+  .tijd-nav .icon-btn { flex: 0 0 var(--tap, 44px); }
+}
+@media (max-width: 390px) {
+  .kaart .field-row, .kaart .field-row.drie { grid-template-columns: minmax(0, 1fr); }
+  .kaart-wissel { width: 100%; }
+  .soort-dicht { flex-wrap: wrap; }
+  .soort-dicht-tekst strong { white-space: normal; overflow-wrap: anywhere; }
+  .soort-tegel { min-width: 0; overflow-wrap: anywhere; }
+  .keuzes .segmented { grid-auto-columns: minmax(0, 1fr); }
+  .keuzes .segmented button { padding: 2px; overflow-wrap: anywhere; }
+}

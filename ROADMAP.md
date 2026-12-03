@@ -55,4 +55,6 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 - W39 **Prognoses bij ontbrekende dekking** (WP5.12) — onderscheid gemeten nul en ontbrekende referentiewaarde; controleer ontbrekende contracten en weer-/meetdagen. Toon geen volledig jaar-/maandtotaal, kosten of saldo als de daarvoor vereiste dekking ontbreekt. Voeg synthetische reken- en browserregressies toe; behoud bestaande formules bij volledige dekking en W19/W31 als praktijkcontrole.
 - W40 **Toetsenbordbediening van grafieken** (WP5.8/W38) — bestaande SVG-renderer behouden; bied gelijkwaardige detailbediening met zichtbare focus, logische tabvolgorde en ontbrekende waarden. Test op mobiel en desktop; vergroting en privacymodus via het gedeelde contract na Core-upgrade.
 
-Volgende vrije nummer: W41.
+- W41 **Mobiele bediening en Overzicht-dekking** (WP5.6/WP5.16/W38) — 44-px-tikvlakken, focus na hertekenen, reflow, lege grootheden en geen verwacht saldo bij onvoldoende meet-/tariefdekking. Valideer ontgrendelde browserroute en behoud desktopindelingen; fysieke acceptatie blijft open.
+
+Volgende vrije nummer: W42.

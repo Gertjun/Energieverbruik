@@ -26,6 +26,7 @@ export function segmented(opties, waarde, onChange, label) {
   return h('div', { class: 'segmented', role: 'tablist', 'aria-label': label },
     opties.map(([key, tekst]) => h('button', {
       type: 'button', role: 'tab', 'aria-selected': key === waarde ? 'true' : 'false',
+      'data-herfocus': `segment:${label}:${key}`,
       onClick: () => { if (key !== waarde) onChange(key); },
     }, tekst)));
 }

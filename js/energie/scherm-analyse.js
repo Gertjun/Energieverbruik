@@ -76,7 +76,7 @@ export function renderAnalyse(a, staat, opnieuw, ctx) {
   // Eerste keuze, daarom een eigen kaart met tegels bovenaan in plaats van een keuzelijst.
   const soortKaart = telefoon && staat.analyseKeuzeDicht ? h('section', { class: 'card kaart soort-kaart is-dicht' },
     h('button', {
-      type: 'button', class: 'soort-dicht', 'aria-expanded': 'false',
+      type: 'button', class: 'soort-dicht', 'aria-expanded': 'false', 'data-herfocus': `analyse:${soort.key}`,
       onClick: () => { staat.analyseKeuzeDicht = false; opnieuw(); },
     },
       h('span', { class: 'soort-dicht-tekst' }, h('small', {}, 'Analyse'), h('strong', {}, soort.kort || soort.naam)),
@@ -91,7 +91,7 @@ export function renderAnalyse(a, staat, opnieuw, ctx) {
         return h('div', { class: 'soort-groep' },
           g === 'zelf' ? null : h('h3', { class: 'soort-groep-titel' }, gNaam),
           h('div', { class: 'soort-tegels' }, inGroep.map((x) => h('button', {
-            type: 'button', class: 'soort-tegel', role: 'radio', 'aria-checked': x.key === soort.key ? 'true' : 'false',
+            type: 'button', class: 'soort-tegel', role: 'radio', 'aria-checked': x.key === soort.key ? 'true' : 'false', 'data-herfocus': `analyse:${x.key}`,
             onClick: () => kies(x.key),
           }, h('strong', {}, x.kort || x.naam), h('span', {}, x.uitleg || '')))));
       })));
@@ -100,7 +100,7 @@ export function renderAnalyse(a, staat, opnieuw, ctx) {
     String(Math.max(...GROEPEN.map(([g]) => SOORTEN.filter((x) => (x.groep || 'zelf') === g).length))));
   const periodeKeus = soort.geenPeriode ? null : h('div', { class: 'field' }, h('span', {}, 'Periode'),
     h('div', { class: 'snelknoppen' }, SNEL.map(([k, t]) => h('button', {
-      type: 'button', class: 'btn btn-small', 'aria-pressed': c.preset === k ? 'true' : 'false',
+      type: 'button', class: 'btn btn-small', 'aria-pressed': c.preset === k ? 'true' : 'false', 'data-herfocus': `analyse:periode:${k}`,
       onClick: () => wijzig({ preset: k }),
     }, t))),
     h('div', { class: 'field-row' },
@@ -153,7 +153,7 @@ function naarAnalyse() {
     const kop = document.querySelector('.app-header');
     const kopHoogte = kop && getComputedStyle(kop).position === 'sticky' ? kop.getBoundingClientRect().height : 0;
     const top = kaartEl.getBoundingClientRect().top + window.scrollY - kopHoogte - 8;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
 }
 

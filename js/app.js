@@ -79,6 +79,8 @@ export const app = {
   },
 
   render(root, ctx) {
+    const focus = staat.tab === ctx.screen && root.contains(document.activeElement)
+      ? document.activeElement.getAttribute('data-herfocus') : null;
     laatsteRoot = root; laatsteCtx = ctx;
     const a = afgeleid(ctx.data);
     // Eerste keer zonder gegevens: begin bij Invoer.
@@ -104,6 +106,11 @@ export const app = {
     // Een scherm kan iets rechts boven de inhoud zetten (staat.titelExtra); de titel zelf staat in de kopbalk.
     const kop = staat.titelExtra ? h('div', { class: 'scherm-kop' }, h('div', { class: 'scherm-kop-rechts' }, staat.titelExtra)) : null;
     root.replaceChildren(...[kop, ...inhoud].filter(Boolean));
+    // Herstel uitsluitend expliciet gemarkeerde, stabiele bediening op dezelfde pagina.
+    if (focus) {
+      const doel = [...root.querySelectorAll('[data-herfocus]')].find((el) => el.getAttribute('data-herfocus') === focus && !el.disabled);
+      if (doel && doel.getClientRects().length) doel.focus({ preventScroll: true });
+    }
     zorgVoorWeer(ctx, a);
     zorgVoorSolarEdge(ctx, opnieuw);
   },
