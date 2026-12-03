@@ -61,4 +61,6 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 
 - W43 **Integrale aanvullende browserregressie** (WP5.12/WP5.14/WP5.15/WP5.18) — dynamisch/warmtepomp/gasprognose bij ontbrekende dekking; import, terugdraaien, herimporteren en offline lokale vergrendeling/ontgrendeling. Finale pin, koude offline start, fysieke acceptatie en externe sync blijven afzonderlijke poorten.
 
-Volgende vrije nummer: W44.
+- W44 **Laatste onafhankelijke mobiele/periodencontrole** (WP5.6/WP5.9/WP5.17/WP5.18) — jaargrens, Historie-focus en app-instellingen; bestaande synthetische Node-prestatiemeting herhalen binnen CI. Finale pin en fysieke meting blijven open.
+
+Volgende vrije nummer: W45.

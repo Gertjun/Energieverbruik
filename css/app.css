@@ -466,3 +466,14 @@ dialog.sheet.settings[data-mode="page"]:has(.app-settings:not([hidden])) { max-w
   .keuzes .segmented { grid-auto-columns: minmax(0, 1fr); }
   .keuzes .segmented button { padding: 2px; overflow-wrap: anywhere; }
 }
+
+/* W44: ook Historie en app-instellingen houden bediening op smalle schermen bereikbaar. */
+.tabel-dagen tbody tr[tabindex]:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.prijs-raster > *, .contract summary, .thema-tegel { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 699px), (pointer: coarse) {
+  .weergave-keuze .segmented button, .weergave-modus .segmented button { min-height: var(--tap, 44px); }
+  .maand-nav .icon-btn { flex: 0 0 var(--tap, 44px); min-height: var(--tap, 44px); }
+}
+@media (max-width: 390px) {
+  .weergave-modus .segmented button { padding-inline: 3px; overflow-wrap: anywhere; min-width: 0; }
+}

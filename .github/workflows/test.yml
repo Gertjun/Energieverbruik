@@ -43,6 +43,10 @@ jobs:
       - name: Validate PWA-Core service-worker precache
         run: node tools/precache.mjs
 
+      - name: Measure synthetic import and analysis performance
+        if: github.head_ref == 'feature/pwa-improvement-phase-5'
+        run: node tools/meet-prestaties.mjs
+
   e2e:
     name: Playwright E2E
     runs-on: ubuntu-latest

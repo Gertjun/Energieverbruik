@@ -27,15 +27,17 @@ export function renderHistorie(a, staat, opnieuw, ctx) {
 function renderDagen(a, staat, opnieuw, ctx) {
   if (!a.eerste) return [kaart('Nog geen gegevens', h('p', { class: 'muted' }, 'Lees eerst gegevens in via Invoer.'))];
   const meldingen = controleer(a).perDag;
-  staat.historieMaand ??= monthKey(a.laatste);
+  // Na herstel/verwijdering kan de eerder gekozen maand buiten het bereik vallen.
+  staat.historieMaand = staat.historieMaand >= monthKey(a.eerste) && staat.historieMaand <= monthKey(a.laatste)
+    ? staat.historieMaand : monthKey(a.laatste);
   const m = staat.historieMaand;
   const van = maandStart(m);
   const tot = maandEinde(m) < a.laatste ? maandEinde(m) : a.laatste;
 
   const nav = h('div', { class: 'maand-nav' },
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Vorige maand', disabled: van <= a.eerste, onClick: () => { staat.historieMaand = maandPlus(m, -1); staat.open = null; opnieuw(); } }, '‹'),
-    h('h2', { class: 'kaart-titel' }, fmtMaand(m)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Volgende maand', disabled: maandEinde(m) >= a.laatste, onClick: () => { staat.historieMaand = maandPlus(m, 1); staat.open = null; opnieuw(); } }, '›'));
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Vorige maand', 'data-herfocus': 'historie:vorige', disabled: van <= a.eerste, onClick: () => { staat.historieMaand = maandPlus(m, -1); staat.open = null; opnieuw(); } }, '‹'),
+    h('h2', { class: 'kaart-titel', 'aria-live': 'polite' }, fmtMaand(m)),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Volgende maand', 'data-herfocus': 'historie:volgende', disabled: maandEinde(m) >= a.laatste, onClick: () => { staat.historieMaand = maandPlus(m, 1); staat.open = null; opnieuw(); } }, '›'));
 
   const t = van <= tot ? totaal(a, van, tot) : null;
   const temps = [];
@@ -57,11 +59,18 @@ function renderDagen(a, staat, opnieuw, ctx) {
     if (voorEerste) continue;
     const d = x?.dag;
     const geschat = x?.kosten.geschat;
+    const openDag = (toets) => {
+      staat.open = staat.open === datum ? null : datum;
+      opnieuw();
+      if (staat.open && toets) document.getElementById('historie-dag-titel')?.focus();
+      else if (staat.open) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
     rijen.push(h('tr', {
       class: `${x ? '' : 'is-leeg'}${staat.open === datum ? ' is-open' : ''}`,
-      tabindex: 0,
-      onClick: () => { staat.open = staat.open === datum ? null : datum; opnieuw(); if (staat.open) window.scrollTo({ top: 0, behavior: 'smooth' }); },
-      onKeydown: (e) => { if (e.key === 'Enter') { staat.open = staat.open === datum ? null : datum; opnieuw(); } },
+      tabindex: 0, 'data-herfocus': `historie:dag:${datum}`,
+      'aria-expanded': staat.open === datum ? 'true' : 'false',
+      onClick: () => openDag(false),
+      onKeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDag(true); } },
     },
     h('td', {}, fmtDag(datum),
       d?.opmerking ? h('span', { class: 'opm-stip', title: d.opmerking, 'aria-label': 'heeft opmerking' }, ' ●') : null,
@@ -76,7 +85,7 @@ function renderDagen(a, staat, opnieuw, ctx) {
     ] : h('td', { colspan: 6, class: 'muted' }, 'geen gegevens')));
   }
 
-  const tabel = h('div', { class: 'tabel-wrap' }, h('table', { class: 'tabel tabel-dagen' },
+  const tabel = h('div', { class: 'tabel-wrap', tabindex: 0, role: 'region', 'aria-label': 'Daggegevens per maand' }, h('table', { class: 'tabel tabel-dagen' },
     h('thead', {}, h('tr', {},
       h('th', {}, 'Dag'), h('th', { class: 'num' }, 'kWh'), h('th', { class: 'num' }, 'terug'),
       h('th', { class: 'num' }, 'm³'), h('th', { class: 'num', title: 'm³ gas per gewogen graaddag' }, 'm³/gd'), h('th', { class: 'num verberg-smal' }, '°C'), h('th', { class: 'num' }, 'kosten'))),
@@ -151,5 +160,5 @@ function bewerkDag(datum, x, ctx, staat, opnieuw, meldingen = []) {
   veld('Opmerking', f.opmerking),
   h('div', { class: 'button-row' },
     h('button', { class: 'btn btn-primary', type: 'submit' }, 'Opslaan'),
-    h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => { staat.open = null; opnieuw(); } }, 'Sluiten')));
+    h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => { staat.open = null; opnieuw(); document.querySelector(`[data-herfocus="historie:dag:${datum}"]`)?.focus(); } }, 'Sluiten')));
 }

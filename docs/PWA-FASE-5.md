@@ -7,9 +7,9 @@ Broncontrole op `8d2f227fb05b298599ab2d4829dc7718b5229972` (tree `ea895030a463bb
 Uitgangspunt: [geaccepteerd masterplan](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/MASTER-PLAN.md), [werkpakketmatrix](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/WERKPAKKETTEN.md) en [acceptatiecriteria](https://github.com/Gertjun/PWA-Core/blob/8a976bc492ba54e4d3dc6f15b25905e35d8711b1/docs/improvement-program/ACCEPTATIE-EN-RISICOS.md).
 Core v1.6.0 is gepubliceerd en de Template-demo is op de officiële pin technisch getoetst. De Vaste Lasten-pilot [#50](https://github.com/Gertjun/vaste-lasten/pull/50) staat open, HEAD `91f2559f12f27ca8fd735c6b7c7a74d1f9f87811`. De fysieke acceptatie blijft uitgesteld. Energieverbruik blijft op Core v1.4.0, commit `208062143441b96c2587dfef311ea0843618b87c`. WP5.1–5.2 en adoptie van gedeelde UI-helpers volgen de pilotpoort; geen kopie of wijziging van Core-bestanden.
 
-## Geactualiseerde werkpakketstatus – na CI #97
+## Geactualiseerde werkpakketstatus – na CI #99
 
-[Actions #97](https://github.com/Gertjun/Energieverbruik/actions/runs/47065870746), HEAD `d7c2ec44555f625bfd4f89cd664a15e07ff39a77`: 148/148 Node, 9/9 Playwright, pin/precache groen. De eenmalige uitzondering is vervangen door de tijdelijke CI-afspraak van 3 december 2026 (PR #24); reguliere lokale testpoort hervatten zodra Git-DNS is hersteld. Onderstaande stand gaat vóór de historische inventarisatie.
+[Actions #99](https://github.com/Gertjun/Energieverbruik/actions/runs/47066963330), HEAD `2989af7c8a2db7efabb3ccc59191ad16a4204a3e`: 148/148 Node, 13/13 Playwright, pin/precache groen. De eenmalige uitzondering is vervangen door de tijdelijke CI-afspraak van 3 december 2026 (PR #24); reguliere lokale testpoort hervatten zodra Git-DNS is hersteld. Onderstaande stand gaat vóór de historische inventarisatie.
 
 | WP | Stand en resterende poort |
 |---|---|
@@ -18,21 +18,21 @@ Core v1.6.0 is gepubliceerd en de Template-demo is op de officiële pin technisc
 | 5.3 Rekenkern | 148 tests groen op #97; eindregressie op definitieve pin nodig. |
 | 5.4 Meterstanden | Synthetische importregressie groen; representatief dagbestand W33 fysiek open. |
 | 5.5 Datakwaliteit | Afwijzingen, bronprioriteit, regelnummers, onvolledig rapport getoetst; W27/W33/W34 praktijk. |
-| 5.6 Mobiel | W41 #95; Overzicht/Analyse op 320/390/768/1440, focus/tikvlakken. Invoer/Controle deels #91. Historie en herstel in W43; Instellingen, thema, fysieke zoom en schermlezer nog open. |
+| 5.6 Mobiel | W41 #95; Overzicht/Analyse op 320/390/768/1440, focus/tikvlakken. Invoer/Controle deels #91. W43 herstel en Historie-route groen; W44 mobiele Historie, Instellingen en thema's in CI; fysieke zoom en schermlezer open. |
 | 5.7 Privacy | Pilotafhankelijk; geen app-eigen duplicatie; plan hieronder behouden. |
 | 5.8 Grafieken | W40 #94 zes renderers en toetsenbord; vergroting/privacymodus na pin; fysieke controle open. |
-| 5.9 Perioden | Jaargrens en dagselectie regressie; uitgebreide tijdnavigatie en W9/W18 nog open. |
+| 5.9 Perioden | Jaargrens en dagselectie regressie; W44 tijdnavigatie over jaargrens in CI; W9/W18 fysiek. |
 | 5.10 Verbruik/kosten | Dekking, contractwissel en termijnkaart W41 getoetst; W21/W37 praktijk. |
 | 5.11 Tarieven | Synthetische contractwissel; historische tarieven W36/W37 praktijk. |
-| 5.12 Prognoses | W39 #93/#94 rekenkern en jaarprognose-UI; gasprognose-UI in W43; W19/W31 praktijk. |
+| 5.12 Prognoses | W39 #93/#94 rekenkern en jaarprognose-UI; gasprognose-UI W43 #99 groen; W19/W31 praktijk. |
 | 5.13 Signalen | #91 bron/ernst en focus naar dagdetail; fysiek open. |
-| 5.14 Scenario's | W42 #97 tien nieuwe unit-referenties en batterij-UI; dynamisch/warmtepomp-UI in W43. Klokwisselbeperking blijft. Importopslag bewaart niet alle herkomst van geschatte uurverdelingen; bestaande schema ongewijzigd, geen claim op detectie van alle historische meetgaten. |
-| 5.15 Rapportage | Legacyrapport en afwijzingen getest; W43 terugdraaien/herimport in lokale kluis; praktijk W27/W34. |
+| 5.14 Scenario's | W42 #97 tien nieuwe unit-referenties en batterij-UI; dynamisch/warmtepomp-UI W43 #99 groen. Klokwisselbeperking blijft. Importopslag bewaart niet alle herkomst van geschatte uurverdelingen; bestaande schema ongewijzigd, geen claim op detectie van alle historische meetgaten. |
+| 5.15 Rapportage | Legacyrapport en afwijzingen getest; W43 #99 terugdraaien/herimport en offline ontgrendeling in lokale kluis groen; praktijk W27/W34. |
 | 5.16 Overzicht | W41 #95 drie desktopindelingen, grafiek/lijst, ontbrekend saldo; fysieke acceptatie open. |
-| 5.17 Prestaties | Nulmeting hieronder; herhaal op finale pin. |
-| 5.18 Acceptatie | W43 aanvullende onafhankelijke regressies; T0–T4 herhalen op definitieve pin, T5 fysiek, T6 alleen met toestemming. |
+| 5.17 Prestaties | Nulmeting hieronder; W44 herhaling bestaande Node-benchmark in huidige CI, finale pin en browser/fysieke meting nog open. |
+| 5.18 Acceptatie | W43 #99 aanvullende onafhankelijke regressies groen; T0–T4 herhalen op definitieve pin, T5 fysiek, T6 alleen met toestemming. |
 
-W43 bevat vier aanvullende browserproeven (dynamisch, warmtepomp, gasprognose en lokale import/ongedaan maken/herimport/offline lock-unlock). Uitsluitend synthetische gegevens; de offlineproef betreft een reeds geladen pagina, geen offline koude start of externe synchronisatie. Geen Core-, schema-, opslag-, pin- of SyncData-wijziging. De proeven zijn syntactisch gecontroleerd maar nog niet in Chromium uitgevoerd. CI blijft primaire technische poort. Geen integrale faseacceptatie.
+W43 bevat vier aanvullende browserproeven (dynamisch, warmtepomp, gasprognose en lokale import/ongedaan maken/herimport/offline lock-unlock). Uitsluitend synthetische gegevens; de offlineproef betreft een reeds geladen pagina, geen offline koude start of externe synchronisatie. Geen Core-, schema-, opslag-, pin- of SyncData-wijziging. De vier proeven zijn in #99 geslaagd in Chromium. CI blijft primaire technische poort. Geen integrale faseacceptatie.
 
 ## Historische inventarisatie (nulmeting, niet de actuele status)
 
@@ -106,3 +106,7 @@ Aanvullende Playwright-regressie voorbereid: één bruikbare batterij-dag uit tw
 Actions #96 op `ff1e74dd948bc1bad9a7c9176d2f51e6e23ffbf1`: 148/148 Node, pin/precache groen; Playwright 8/9. Batterijregressie faalde op een ambigue locator `Vanaf 2027` (twee KPI's, beide waarde –). De vier KPI-selectors zijn aangescherpt tot exacte titels; assertions en productcode ongewijzigd. Volledige CI opnieuw vereist.
 
 Actions #98 op `b4d2066f5c688fc4784d4e2b2f6ed1057aa88b5f`: 148/148 Node, pin/precache groen, Playwright 12/13. Dynamisch, warmtepomp en gasprognose geslaagd. Herstelproef strandde na offline ontgrendeling op ambigue tekstlocator Overzicht (paginatitel én navigatieknop), vóór laatste meetwaardeassertion. Alle navigatieklikken in de herstelproef gebruiken nu exacte knoprol en naam. Productcode, testdata en verwachte uitkomsten ongewijzigd; offline gegevensbehoud nog niet bewezen. Volledige CI opnieuw vereist.
+
+## W44 – laatste onafhankelijke mobiele/periodencontrole
+
+Historie: maandselectie binnen gegevensbereik na herstel, focusbare tabelregio, Enter/Spatie voor dagdetail met focus op titel, focus terug bij sluiten, 44-px bediening en beperkte reflow voor app-instellingen. W44-browserproef op 320 CSS-px met vier dagtotalen over jaargrens (96 kWh), periodegrenzen, Historie en instellingen Tarieven/Gegevens/Weergave; geen wijziging van gebruikersgegevens buiten synthetische kluis. Bestaande benchmark `tools/meet-prestaties.mjs` wordt binnen dezelfde CI alleen op deze conceptbranch uitgevoerd, geen tijdsdrempel op gedeelde runner. Geen extra workflow. Syntaxcontrole geslaagd, CI nog vereist. Fysieke zoom, contrast, schermlezer, koude offline start, Core-upgrade, sync en privacy blijven open. Geen integrale faseacceptatie.
