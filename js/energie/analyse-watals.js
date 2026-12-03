@@ -95,6 +95,20 @@ export function stroomKosten(a, datum, uurAfname, uurTerug, na = contractNaSalde
   };
 }
 
+// Een ontbrekende terugleverreeks is uitsluitend nul wanneer het dagtotaal expliciet nul is.
+function echteStroomUren(dag) {
+  const geldig = (v) => Array.isArray(v) && v.length === 24 && Array.from(v).every((x) => Number.isFinite(x) && x >= 0);
+  if (!dag || dag.gat || !geldig(dag.uurAfname)) return null;
+  const terug = dag.uurTerug ?? (dag.terug === 0 ? new Array(24).fill(0) : null);
+  return geldig(terug) ? { afname: dag.uurAfname, terug } : null;
+}
+
+// De lokale prijs-cache kan de 23/25 werkelijke uren op klokwisseldagen niet onderscheiden.
+function klokwissel(datum) {
+  const d = new Date(datum + 'T00:00:00Z');
+  return [2, 9].includes(d.getUTCMonth()) && d.getUTCDay() === 0 && d.getUTCDate() + 7 > 31;
+}
+
 // ---------- Thuisbatterij ----------
 
 /**
@@ -102,19 +116,22 @@ export function stroomKosten(a, datum, uurAfname, uurTerug, na = contractNaSalde
  * de batterij leeg). Laadt met teruglevering, ontlaadt bij afname. `rendement` is heen-en-terug (bijv. 0,9).
  */
 export function batterij(a, van, tot, { kwh: cap, kw, rendement }) {
+  if (![cap, kw, rendement].every(Number.isFinite) || cap < 0 || kw < 0 || rendement <= 0 || rendement > 1) throw new RangeError('Ongeldige batterijparameters');
   const eta = Math.sqrt(rendement);
   const na = contractNaSaldering(a);
   let soc = 0; let vorige = null;
-  const maanden = maandVakjes(van, tot).map((m) => ({ ...m, geladen: 0, ontladen: 0, metVoor: 0, metNa: 0, naVoor: 0, naNa: 0, dagen: 0 }));
+  let geenUren = 0; let geenContract = 0;
+  const maanden = maandVakjes(van, tot).map((m) => ({ ...m, geladen: 0, ontladen: 0, metVoor: 0, metNa: 0, naVoor: 0, naNa: 0, dagen: 0, dagenMet: 0, dagenNa: 0 }));
   for (const m of maanden) {
     for (const d of eachDay(m.van, m.tot)) {
       const dag = a.perDag.get(d)?.dag;
-      if (!dag?.uurAfname) { soc = 0; vorige = null; continue; }
+      const uren = echteStroomUren(dag);
+      if (!uren) { geenUren++; soc = 0; vorige = null; continue; }
       if (vorige && addDays(vorige, 1) !== d) soc = 0;
       vorige = d;
       const af = []; const te = [];
       for (let h = 0; h < 24; h++) {
-        const afH = dag.uurAfname[h] || 0; const teH = dag.uurTerug?.[h] || 0;
+        const afH = uren.afname[h]; const teH = uren.terug[h];
         const lad = Math.max(0, Math.min(teH, kw, (cap - soc) / eta));
         soc += lad * eta;
         const ont = Math.max(0, Math.min(afH, kw, soc * eta));
@@ -122,15 +139,16 @@ export function batterij(a, van, tot, { kwh: cap, kw, rendement }) {
         af.push(afH - ont); te.push(teH - lad);
         m.geladen += lad; m.ontladen += ont;
       }
-      const voor = stroomKosten(a, d, dag.uurAfname, dag.uurTerug || new Array(24).fill(0), na);
-      const met = stroomKosten(a, d, af, te, na);
-      if (!voor || !met) continue;
       m.dagen++;
-      m.metVoor += n(voor.met); m.metNa += n(met.met); m.naVoor += n(voor.na); m.naNa += n(met.na);
+      const voor = stroomKosten(a, d, uren.afname, uren.terug, na);
+      const met = stroomKosten(a, d, af, te, na);
+      if (!voor || !met) { geenContract++; continue; }
+      if (voor.met != null && met.met != null) { m.dagenMet++; m.metVoor += voor.met; m.metNa += met.met; }
+      if (voor.na != null && met.na != null) { m.dagenNa++; m.naVoor += voor.na; m.naNa += met.na; }
     }
   }
-  const t = Object.fromEntries(['geladen', 'ontladen', 'metVoor', 'metNa', 'naVoor', 'naNa', 'dagen'].map((k) => [k, som(maanden.map((m) => m[k]))]));
-  return { maanden, totaal: t, na, cycli: cap ? t.ontladen / cap : 0 };
+  const t = Object.fromEntries(['geladen', 'ontladen', 'metVoor', 'metNa', 'naVoor', 'naNa', 'dagen', 'dagenMet', 'dagenNa'].map((k) => [k, som(maanden.map((m) => m[k]))]));
+  return { maanden, totaal: t, na, geenUren, geenContract, cycli: cap ? t.ontladen / (cap * eta) : 0 };
 }
 
 // ---------- Dynamisch contract ----------
@@ -146,20 +164,23 @@ export const prijsSleutel = (datum, uur) => `${datum}T${String(uur).padStart(2, 
  */
 export function dynamisch(a, van, tot, prijzen, { opslag, terugOpslag, btw = 0.21 }) {
   const na = contractNaSaldering(a);
-  let geenPrijs = 0;
+  let geenPrijs = 0; let geenUren = 0; let geenContract = 0; let klokdagen = 0; let geenRegeling = 0;
   const maanden = maandVakjes(van, tot).map((m) => ({ ...m, vast: 0, dyn: 0, afname: 0, terug: 0, afEuro: 0, teEuro: 0, beurs: 0, dagen: 0, negatief: 0 }));
   for (const m of maanden) {
     for (const d of eachDay(m.van, m.tot)) {
       const dag = a.perDag.get(d)?.dag;
       const c = contractOp(a.contracten, d);
-      if (!dag?.uurAfname || !c) continue;
+      const uren = echteStroomUren(dag);
+      if (!uren) { geenUren++; continue; }
+      if (!c) { geenContract++; continue; }
+      if (klokwissel(d)) { klokdagen++; continue; }
       const p = []; for (let h = 0; h < 24; h++) p.push(prijzen.get(prijsSleutel(d, h)));
-      if (p.some((x) => x == null)) { geenPrijs++; continue; }
-      const eigen = stroomKosten(a, d, dag.uurAfname, dag.uurTerug || new Array(24).fill(0), na);
-      if (eigen?.na == null) continue;
+      if (p.some((x) => !Number.isFinite(x))) { geenPrijs++; continue; }
+      const eigen = stroomKosten(a, d, uren.afname, uren.terug, na);
+      if (eigen?.na == null) { geenRegeling++; continue; }
       let dyn = 0;
       for (let h = 0; h < 24; h++) {
-        const af = dag.uurAfname[h] || 0; const te = dag.uurTerug?.[h] || 0;
+        const af = uren.afname[h]; const te = uren.terug[h];
         const afE = af * ((p[h] + opslag) * (1 + btw) + n(c.stroomEb));
         const teE = te * (p[h] - terugOpslag);
         dyn += afE - teE;
@@ -170,7 +191,7 @@ export function dynamisch(a, van, tot, prijzen, { opslag, terugOpslag, btw = 0.2
     }
   }
   const t = Object.fromEntries(['vast', 'dyn', 'afname', 'terug', 'afEuro', 'teEuro', 'beurs', 'dagen', 'negatief'].map((k) => [k, som(maanden.map((m) => m[k]))]));
-  return { maanden, totaal: t, na, geenPrijs };
+  return { maanden, totaal: t, na, geenPrijs, geenUren, geenContract, klokdagen, geenRegeling };
 }
 
 // ---------- Warmtepomp ----------
@@ -192,14 +213,17 @@ export function warmtepomp(a, van, tot, { type, kw, afgifte }) {
   // Stooklijn uit de gekozen periode; te weinig stookdagen → het laatste jaar met gegevens.
   let fit = stooklijn(a, van, tot).fit;
   if (!fit) fit = stooklijn(a, addDays(a.laatste, -364), a.laatste).fit;
-  const maanden = maandVakjes(van, tot).map((m) => ({ ...m, gas: 0, gasWeg: 0, gasEuro: 0, kwh: 0, stroomEuro: 0, vastGas: 0, warmte: 0, wpWarmte: 0, dagen: 0, copSom: 0 }));
+  const maanden = maandVakjes(van, tot).map((m) => ({ ...m, gas: 0, gasWeg: 0, gasEuro: 0, kwh: 0, stroomEuro: 0, vastGas: 0, warmte: 0, wpWarmte: 0, dagen: 0, wpStroom: 0 }));
   if (!fit) return { fit: null, maanden, totaal: null };
+  let geenGas = 0; let geenTemperatuur = 0; let geenContract = 0;
   for (const m of maanden) {
     for (const d of eachDay(m.van, m.tot)) {
       const x = a.perDag.get(d);
       const t = (x?.weer ?? a.weer.get(d))?.tgem;
       const c = contractOp(a.contracten, d);
-      if (x?.dag?.gas == null || t == null || !c) continue;
+      if (!Number.isFinite(x?.dag?.gas) || x.dag.gas < 0) { geenGas++; continue; }
+      if (!Number.isFinite(t)) { geenTemperatuur++; continue; }
+      if (!c) { geenContract++; continue; }
       const gas = x.dag.gas;
       const ww = Math.min(gas, fit.vast); const stook = gas - ww;
       const warmte = stook * WARMTE_PER_M3;
@@ -209,14 +233,14 @@ export function warmtepomp(a, van, tot, { type, kw, afgifte }) {
       if (type === 'volledig') { kwh += (ww * WARMTE_PER_M3) / COP_WARM_WATER; gasWeg = gas; m.vastGas += n(c.vastGas?.levering) + n(c.vastGas?.netbeheer); }
       m.gas += gas; m.gasWeg += gasWeg; m.gasEuro += gasWeg * (n(c.gasLevering) + n(c.gasEb));
       m.kwh += kwh; m.stroomEuro += kwh * dagTarief(c, d);
-      m.warmte += warmte; m.wpWarmte += wp; m.dagen++; m.copSom += k * wp;
+      m.warmte += warmte; m.wpWarmte += wp; m.dagen++; m.wpStroom += wp / k;
     }
   }
-  const tt = Object.fromEntries(['gas', 'gasWeg', 'gasEuro', 'kwh', 'stroomEuro', 'vastGas', 'warmte', 'wpWarmte', 'dagen', 'copSom'].map((k) => [k, som(maanden.map((m) => m[k]))]));
+  const tt = Object.fromEntries(['gas', 'gasWeg', 'gasEuro', 'kwh', 'stroomEuro', 'vastGas', 'warmte', 'wpWarmte', 'dagen', 'wpStroom'].map((k) => [k, som(maanden.map((m) => m[k]))]));
   tt.besparing = tt.gasEuro + tt.vastGas - tt.stroomEuro;
-  tt.scop = tt.wpWarmte ? tt.copSom / tt.wpWarmte : null;
+  tt.scop = tt.wpStroom ? tt.wpWarmte / tt.wpStroom : null;
   for (const m of maanden) m.besparing = m.gasEuro + m.vastGas - m.stroomEuro;
-  return { fit, maanden, totaal: tt };
+  return { fit, maanden, totaal: tt, geenGas, geenTemperatuur, geenContract };
 }
 
 // ---------- CO₂ ----------

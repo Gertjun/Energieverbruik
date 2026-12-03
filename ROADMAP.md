@@ -57,4 +57,6 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 
 - W41 **Mobiele bediening en Overzicht-dekking** (WP5.6/WP5.16/W38) — 44-px-tikvlakken, focus na hertekenen, reflow, lege grootheden en geen verwacht saldo bij onvoldoende meet-/tariefdekking. Valideer ontgrendelde browserroute en behoud desktopindelingen; fysieke acceptatie blijft open.
 
-Volgende vrije nummer: W42.
+- W42 **Scenarioanalyses en dekking** (WP5.14) — onafhankelijke referenties voor batterij, dynamisch contract en warmtepomp; expliciete dekking en geen jaarraming/terugverdientijd uit onvolledige of korte perioden. Klokwisseldagen bij dynamisch niet volledig representabel in huidige prijs-cache; geen opslagwijziging.
+
+Volgende vrije nummer: W43.
