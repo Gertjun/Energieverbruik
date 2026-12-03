@@ -26,19 +26,33 @@ test('Invoer toont HomeWizard-afwijzingen met de regelnummers uit het CSV-bestan
   await page.getByText('Invoer', { exact: true }).click();
 
   const uurstanden = Array.from({ length: 24 }, (_, uur) =>
-    `2026-01-01 ${String(uur).padStart(2, '0')}:00:00,${uur},0,0,0`);
+    `2026-01-01 ${String(uur).padStart(2, '0')}:00:00,${uur},0,${uur >= 3 ? 1 : 0},0`);
   await page.locator('#bestand-inlezen').setInputFiles({
     name: 'synthetische-homewizard.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from([
       'time,import t1,import t2,export t1,export t2',
-      ...uurstanden, '', '2026-01-02 00:00:00,24,0,0,0',
+      ...uurstanden, '', '2026-01-02 00:00:00,24,0,1,0',
       '2026-02-29 00:00:00,999,0,0,0',
     ].join('\n')),
   });
   const rapport = page.locator('.rapport-blok');
   await expect(rapport).toContainText('Importrapport HomeWizard stroom');
   await expect(rapport).toContainText('Regels zonder geldige tijd of meterstand: 1. Bijvoorbeeld regel 28.');
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await rapport.getByRole('button', { name: 'Alle controles bekijken' }).click();
+  const afwijking = page.locator('.melding').filter({ hasText: 'Bron teruglevering: HomeWizard' }).first();
+  await expect(afwijking).toContainText('Waarschijnlijk fout');
+  const dag = afwijking.getByRole('button', { name: /1 jan/ });
+  await expect(dag).toBeVisible();
+  expect((await dag.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await dag.focus();
+  await page.keyboard.press('Enter');
+  const titel = page.locator('#historie-dag-titel');
+  await expect(titel).toHaveText(/1 januari 2026/);
+  await expect(titel).toBeFocused();
+  await page.getByText('Invoer', { exact: true }).click();
 
   await page.locator('#bestand-inlezen').setInputFiles({
     name: 'ongeldige-homewizard.csv',

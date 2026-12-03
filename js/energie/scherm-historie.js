@@ -136,7 +136,7 @@ function bewerkDag(datum, x, ctx, staat, opnieuw, meldingen = []) {
       ctx.toast('Opgeslagen', 'ok');
     },
   },
-  h('strong', {}, fmtDagLang(datum)),
+  h('strong', { id: 'historie-dag-titel', tabindex: -1 }, fmtDagLang(datum)),
   info.map((t) => h('p', { class: 'hint' }, t)),
   meldingen.length ? h('div', { class: 'dag-meldingen' },
     meldingen.map((b) => h('p', { class: b.ernst === 'fout' ? 'is-slecht' : 'is-waarschuwing' }, `⚠ ${b.tekst}`)),

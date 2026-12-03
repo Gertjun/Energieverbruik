@@ -26,6 +26,7 @@ export function naarDag(staat, opnieuw, datum) {
   staat.historieMaand = monthKey(datum);
   staat.open = datum;
   opnieuw();
+  document.getElementById('historie-dag-titel')?.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -110,9 +111,11 @@ function meldingenKaart(a, c, staat, opnieuw, ctx) {
     const dag = a.perDag.get(b.datum)?.dag;
     return h('li', { class: 'melding' },
       h('div', { class: 'melding-kop' },
-        h('span', { class: `badge ${b.ernst === 'fout' ? 'badge-fout' : 'badge-letop'}` }, b.ernst === 'fout' ? 'fout?' : 'let op'),
+        h('span', { class: `badge ${b.ernst === 'fout' ? 'badge-fout' : 'badge-letop'}` }, b.ernst === 'fout' ? 'Waarschijnlijk fout' : 'Nakijken'),
         dagKnop(staat, opnieuw, b.datum, b.tot ? `${jaarErbij(b.datum)} t/m ${jaarErbij(b.tot)}` : null)),
       h('p', {}, b.tekst),
+      dag && b.maat ? h('p', { class: 'hint' },
+        `Bron ${MAAT_NAAM[b.maat].toLowerCase()}: ${bronNaam(b.maat === 'gas' ? dag.bronGas || dag.bron : dag.bron)}`) : null,
       dag?.opmerking ? h('p', { class: 'hint' }, `Opmerking: ${dag.opmerking}`) : null,
       h('div', { class: 'button-row' },
         h('button', {

@@ -203,6 +203,7 @@ input[type="month"] {
 .melding:last-child { border-bottom: 0; }
 .melding p { margin: 0; font-size: 0.9rem; }
 .melding .button-row { margin-top: 2px; }
+.melding-kop .link-knop { min-height: 44px; }
 .melding-kop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gat-lijst { padding-left: 2px; }
 .meld-stip { color: var(--warn); font-size: 0.8rem; }
