@@ -5,7 +5,7 @@
 // schil (core/nav.js); de eigen instellingenpagina's (tarieven, gegevens, weergave) vult renderSettings().
 
 import { h, today } from './core/dom.js';
-import { SCHEMA, initialData, migrate, merge, afgeleid, upsert, weerId } from './energie/model.js';
+import { SCHEMA, initialData, migrate, merge, afgeleid, upsert, weerId, getMutationTimestamp } from './energie/model.js';
 import { haalTemperaturen } from './energie/weer.js';
 import { zorgVoorSolarEdge } from './energie/solaredge-auto.js';
 import { renderOverzicht, BREED_SCHERM } from './energie/scherm-overzicht.js';
@@ -68,6 +68,7 @@ export const app = {
   initialData,
   migrate,
   merge,
+  getMutationTimestamp,
 
   screens: SCHERMEN,
 

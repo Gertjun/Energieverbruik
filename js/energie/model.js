@@ -33,6 +33,17 @@ export function migrate(data) {
   return data;
 }
 
+/** Alleen vastgelegde app-mutaties; geen afgeleide cijfers, sync- of systeemtijden. */
+export function getMutationTimestamp(data) {
+  let last = 0;
+  const include = t => { if (Number.isFinite(t) && t > last) last = t; };
+  for (const key of COLLECTIES) {
+    for (const record of Array.isArray(data?.[key]) ? data[key] : []) include(record?.updatedAt);
+  }
+  include(data?.instellingen?.updatedAt);
+  return last || null;
+}
+
 export function merge(local, remote) {
   const out = { ...remote, ...local, schema: Math.max(local.schema || 0, remote.schema || 0) };
   for (const k of COLLECTIES) out[k] = mergeCollections(local[k], remote[k]);

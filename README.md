@@ -24,7 +24,7 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 Bijgewerkt: 3 december 2026 · versie 1.46.0 · PWA-Core v1.4.0. Fase 5 van het PWA Improvement Program loopt in [concept-PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Geen nieuwe versie of merge.
 
 - [Fase-5-inventarisatie](docs/PWA-FASE-5.md): status van alle 18 werkpakketten, bronbevindingen, afhankelijkheden en synthetisch testbewijs.
-- Op commit `918fe5175899bc9f9acc937c352683da2a2a2af8` slaagde [CI #100](https://github.com/Gertjun/Energieverbruik/actions/runs/47067810251): 148/148 Node, 14/14 Playwright, pin/precache en synthetische prestatiemeting. W39–W44 technisch onderbouwd binnen geteste scope; vergelijkende prestatiemeting op dezelfde runner toegevoegd, resultaten nog open.
+- Op commit `918fe5175899bc9f9acc937c352683da2a2a2af8` slaagde [CI #100](https://github.com/Gertjun/Energieverbruik/actions/runs/47067810251): 148/148 Node, 14/14 Playwright, pin/precache en synthetische prestatiemeting. W39–W44 technisch onderbouwd binnen geteste scope; vergelijkende prestatiemeting en CSV-optimalisatie onafhankelijk groen op #102 (150/150 Node, 14/14 functionele en 4/4 vergelijkende browserproeven). Na akkoord op technische pilotpoort: ontwikkelkandidaat 1.47.0 met Core 1.6.0, syncdetails en mutatietijd; nieuwe CI vereist. Praktijkgebruik na publicatie, geen acceptatie/merge.
 - Core-upgrade, sync-adoptie en fysieke acceptaties blijven open in afwachting van de pilot. Geen appcode gewijzigd in de inventarisatiestap.
 - SolarEdge-automatisering wacht op de API-sleutel (W7/W8). De bestaande UI-audit (W38) blijft open.
 - Afwijkingen van de gedeelde kern: geen (zie ARCHITECTUUR.md).
