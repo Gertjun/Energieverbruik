@@ -8,6 +8,8 @@ WP5-documentatiekandidaat; nog niet gemerged of formeel geaccepteerd. WP3/WP4 zi
 - Frameworkloos, modulair, offline-first; Nederlandse UI, Engelse technische namen. Communiceer kort en begrijpelijk, zonder onnodig vakjargon; geef zo nodig stapsgewijze gebruikersinstructies. Eerst voorstel en expliciet akkoord bij ontwerpvragen, bestaande gegevens/schema, generieke Core, afwijking of onomkeerbare actie. Geen echte data, tokens, kluizen of SyncData benaderen; geen gevoelige appdata buiten versleutelde opslag of in logs/code/tests/screenshots/artifacts. Behoud passkeys, terugval, herstel, multi-device en offlineacceptatie. Geen directe main-push, force-push of geschiedenis herschrijven; geen merge, release, tag, publicatie, instellingenwijziging, verwijdering of criteria-versoepeling zonder toepasselijke expliciete toestemming.
 - GitHub leidend; IR08 externe Claude-kopieën open, geen extra toegangsrechten of externe synchronisatie zonder akkoord. Bij onbereikbare oude HTML/UX-richtlijnen, conflicterende bronnen of onbekende status: stop getroffen werk, meld beide refs. Lokale test-/releasevolgorde blijft gelden; doc-only geen versie/cachebump of onnodige runtime-CI waar bestaand beleid dit toestaat, geen bypass van latere PR-/acceptatiepoorten.
 
+- **Core-eigendom en historische bronnen (WP5A-R05):** bestanden uit `core-manifest.json` (de officiële allowlist, waaronder `js/core/*` en `css/base.css`) niet lokaal wijzigen. Meld een generieke fix in Gertjun/PWA-Core; integratie alleen via afzonderlijk geautoriseerde officiële release/pin en PR. Externe Claude-projectkopieën zijn historische werkbronnen, geen aangetoonde actuele normbron of toegangsrecht; GitHub en de expliciet aangewezen bronnen zijn leidend. Ontbrekende toepasselijke HTML/UX-richtlijnen niet negeren of zelf vervangen: stop het getroffen werk, meld de ontbrekende bron en laat de eigenaar de actuele richtlijn aanwijzen. IR08 blijft open.
+
 ## Lokale domein- en acceptatiegrenzen
 Behoud meet- en tariefhistorie, bronprioriteit, importafwijzingen/rapportage, W27/W33/W34/W36/W37, schema en oude records; geen afgeleide of verzonnen brongegevens. D1/D3 prestatiebeperkingen blijven specifiek. Lokale testpoort blijft; de historische tijdelijke DNS-afspraak is geen algemene vrijstelling.
 Lees [lokale fasevalidatie](docs/PWA-FASE-5.md) met historische refs en beperkingen; geen nieuwe PASS afleiden. IMP T5, WP9.6/WP9.10 en toepasselijke uitzonderingen blijven zoals geaccepteerd; afzonderlijke deploymentcontrole en praktijkacceptatie.
@@ -44,11 +46,11 @@ node tools/precache.mjs    # service worker bevat de kernbestanden
 2. Meld Geert in gewone taal wat er verandert en wacht op zijn akkoord. Nooit mergen of een versie uitbrengen zonder dat akkoord.
 3. Alleen documenten gewijzigd: geen nieuwe appversie, wel via een pull request.
 
-## Versie uitbrengen (na akkoord)
+## Versie voorbereiden (na expliciet akkoord)
 - Versienummer `MAJOR.MINOR.PATCH`: MAJOR als Geert iets moet doen (alle apparaten bijwerken, opnieuw koppelen), MINOR voor een nieuwe functie, PATCH voor een verbetering of foutoplossing.
 - Verhoog `version` in `js/config.js` en `VERSION` in `sw.js` gelijk. Nieuwe bestanden staan in `PRECACHE` in `sw.js`.
 - Zet de versie bovenaan in `CHANGELOG.md`, in gewone taal en met de W-nummers die erin zijn gebouwd; haal die punten weg uit `ROADMAP.md`.
-- Eén commit per versie met een korte Nederlandse boodschap die zegt wat er voor Geert verandert, bijvoorbeeld "Volglijst sorteren via kolomkoppen (3.17.0)". Merge daarna naar `main`.
+- Eén commit per versie met een korte Nederlandse boodschap die zegt wat er voor Geert verandert, bijvoorbeeld "Volglijst sorteren via kolomkoppen (3.17.0)".  Het eerste akkoord is uitsluitend toestemming om de versiecommit op de eigen branch voor te bereiden, geen acceptatie van die nieuwe head. Controleer daarna de definitieve commit/tree, versie/cache en alle bestaande verplichte lokale en GitHub-releasecontroles op die exacte kandidaat; geen oude, overgeslagen of ontbrekende uitslagen als bewijs. Bij gewijzigde head opnieuw de toepasselijke verplichte controles en acceptatie uitvoeren. Vraag pas na positieve technische beoordeling formele acceptatie van de exacte definitieve kandidaat en afzonderlijke expliciete toestemming voor merge én publicatie (ook bij automatische Pages-deployment). Main-vangnetten, deploymentcontrole en praktijkpoorten blijven gelden. Geen D85-uniformering.
 - Na het mergen: meld wat er veranderd is, het nieuwe versienummer, nieuwe bestanden of mappen, en wat Geert op zijn telefoon kan controleren ("open de app, tik op 'update beschikbaar' en kijk of …").
 - Gaat er na het mergen iets mis (ook rode tests op GitHub): meld het meteen, zet een `git revert` klaar als pull request en zoek daarna rustig de oorzaak.
 
@@ -68,3 +70,5 @@ node tools/precache.mjs    # service worker bevat de kernbestanden
 - Regel 49: externe projectkopie → IR08, overige sessieafronding behouden.
 - Regel 13: gedeelde toestemming/Core-eigendom/veiligheidsgrens → centraal kader; strengere lokale regels blijven.
 - Regel 14: gedeelde toestemming/Core-eigendom/veiligheidsgrens → centraal kader; strengere lokale regels blijven.
+- Regel 40: WP5A-R01 — één versiecommit en lokale volgorde behouden; impliciete opvolgende merge vervangen door expliciete definitieve-headvalidatie, formele acceptatie en afzonderlijke merge-/publicatiepoort.
+- Regel 36: kop verduidelijkt als releasevoorbereiding; regel 14 expliciet hersteld in bronkader (WP5A-R05).
