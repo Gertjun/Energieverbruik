@@ -3,7 +3,7 @@
 > **Dit bestand (toekomst):** alles wat nog moet of kan gebeuren: wensen, acties en controles voor Geert, en technische aandachtspunten. Het is de enige takenlijst.
 > **Niet hier:** wat al gebouwd is → [`CHANGELOG.md`](CHANGELOG.md); waarom → [`DECISIONS.md`](DECISIONS.md); de stand van nu → [`README.md`](README.md); hoe het in elkaar zit → [`ARCHITECTUUR.md`](ARCHITECTUUR.md).
 
-Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0 · kandidaat 1.47.0 (niet gepubliceerd)
+Bijgewerkt: 28 december 2026 · gepubliceerd 1.47.0 · kandidaat 1.47.1 (niet gepubliceerd)
 
 Elk punt houdt zijn vaste W-nummer (W1, W2, …); een nummer wordt nooit opnieuw gebruikt. Is een punt klaar, dan haal je het hier weg (bij een nieuwe functie zet je het nummer in de changelog bij de versie).
 
@@ -41,6 +41,7 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 - W27 Geert: na het inlezen Historie → Controle doorlopen, Maanden naast de Excel leggen en de jaarafrekening invullen bij "Vergelijken".
 - W28 Geert: kluis aanmaken, sync koppelen (`gertjun/SyncData`, pad `energieverbruik/vault.json`), Face ID aan, HomeWizard-bestanden en Excel inlezen.
 - W29 Geert: SolarEdge-export inlezen (Invoer → Bestanden inlezen); maandelijks herhalen na de 1e.
+- W45 Geert: na publicatie van 1.47.1 alle apparaten bijwerken en controleren: de gegevens staan er nog, openen met wachtwoord en Face ID werkt, synchroniseren lukt en de app start in vliegtuigstand. Een wachtwoordwijziging proberen is niet nodig.
 
 ## Technische aandachtspunten
 - W30 Als de Action faalt met 403: sleutel of site-ID controleren; eventueel `SOLAREDGE_SITE_ID` als geheim toevoegen.
@@ -63,4 +64,4 @@ Overgenomen uit de oude notities (5 tot en met 19 november 2026). Een deel is wa
 
 - W44 **Laatste onafhankelijke mobiele/periodencontrole** (WP5.6/WP5.9/WP5.17/WP5.18) — jaargrens, Historie-focus en app-instellingen; bestaande synthetische Node-prestatiemeting herhalen binnen CI. Finale pin en fysieke meting blijven open.
 
-Volgende vrije nummer: W45.
+Volgende vrije nummer: W46.

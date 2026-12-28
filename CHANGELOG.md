@@ -3,7 +3,16 @@
 > **Dit bestand (verleden):** per versie in gewone taal wat er voor Geert veranderde, met de W-nummers uit de roadmap. Nieuwste bovenaan.
 > **Niet hier:** waarom → [`DECISIONS.md`](DECISIONS.md); wat nog moet → [`ROADMAP.md`](ROADMAP.md).
 
-## 1.47.0 – ontwikkelkandidaat (niet gepubliceerd)
+## 1.47.1 – kandidaat (nog niet gepubliceerd)
+
+**Opgelost**
+- Wijzig je je wachtwoord terwijl de app nog iets opslaat, bijvoorbeeld een import, dan blijft die laatste wijziging nu bewaard. Voorheen kon ze verloren gaan. Het nieuwe wachtwoord blijft daarna ook gelden.
+
+**Technisch**
+- PWA-Core bijgewerkt van v1.6.0 naar onderhoudsversie v1.6.1; alleen `js/core/vault-factory.js` wijzigt. Schema 5, opslag en synchronisatiepad zijn gelijk gebleven. Offline-cache bijgewerkt.
+- Regressietests: de Core-test voor wachtwoordwijzigingen en een browserproef met import, herstart, twee apparaten en twee tabbladen.
+
+## 1.47.0 – 2026-12-03
 
 - Core 1.6.0; schema 5 en opslagidentiteit behouden. Payloadvalidatie vóór opslag/sync, versleutelde herstelroute, thema's, privacymodus, grafiekvergroting en synchronisatiedetails. Bronprioriteit, importundo en meetwaardeberekeningen behouden.
 - Echte offline import/heropening na upgrade en vergelijkende prestatieproeven. Technisch gevalideerde broncommit `763fa7a6ce7dd86882f13e050bd7cbc7fc065297`: [CI #111](https://github.com/Gertjun/Energieverbruik/actions/runs/47200014530) groen (159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, echte upgrade/offline import, pin/precache). [Portfolio-compatibiliteit #3](https://github.com/Gertjun/PWA-Core/actions/runs/47211374216) geslaagd op dezelfde broncommit. D1/D3 inclusief beperkingen, geen fysieke acceptatie.
