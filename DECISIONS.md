@@ -687,3 +687,11 @@ favorieten (getallen als tekst met komma, zoals in een invoerveld).
   (hernoemen raakt alle CSS zonder zichtbaar verschil), `light-dark()` voor licht/donker per apparaat (D22), echt zwart
   bij de weergave Zwart (D23) en de breekpunten van de kern (D35, D49). Wordt een van deze punten later toch
   aangepast, dan met een nieuw besluit.
+
+## D54 – Onderhoudsversie PWA-Core v1.6.1 (28 december 2026, appversie 1.47.1)
+- **De app gaat van Core v1.6.0 naar v1.6.1, niet naar de nieuwste v1.12.x.** v1.6.1 bevat alleen de reparatie van
+  gegevensverlies bij een wachtwoordwijziging tijdens een lopende opslag. Zo komt er geen andere Core-functie mee.
+- Geert gaf op 28 december akkoord om deze pull request voor te bereiden. Merge en publicatie vragen apart akkoord.
+- Pin: tag `v1.6.1`, commit `2ad6c6db9eb578568f93f2795d79b3550a94b18a`. Schema 5, `storagePrefix` en `dataPath` ongewijzigd.
+- `tests/demo-update.mjs` leest de versies nu uit `js/config.js` van beide mappen, zodat de upgradeproef ook voor
+  volgende versies bruikbaar is.

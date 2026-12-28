@@ -10,6 +10,9 @@ assert.ok(process.argv[2], 'Vaste baseline-checkout vereist');
 const candidate = process.cwd(), baseline = resolve(process.argv[2]);
 const mime = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css',
   '.json':'application/json', '.webmanifest':'application/manifest+json', '.png':'image/png' };
+const versie = async (map, veld) => (await readFile(resolve(map, 'js/config.js'), 'utf8')).match(new RegExp('\\b' + veld + ": '([^']+)'"))[1];
+const [oud, nieuw] = await Promise.all([baseline, candidate].map(async map => ({ app: await versie(map, 'version'), core: await versie(map, 'coreVersion') })));
+assert.notEqual(oud.app, nieuw.app, 'Baseline en kandidaat moeten van versie verschillen');
 let root = baseline;
 const server = createServer(async (req,res) => {
   const pathname = new URL(req.url,'http://localhost').pathname;
@@ -38,7 +41,7 @@ try {
   const page=await context.newPage(), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(15000);
-  const oldCache='shell:/energie/:1.46.0', newCache='shell:/energie/:1.47.0', sibling='shell:/sibling/:9.9.9';
+  const oldCache='shell:/energie/:'+oud.app, newCache='shell:/energie/:'+nieuw.app, sibling='shell:/sibling/:9.9.9';
   const password='Synthetic upgrade password 42';
   const version=()=>page.locator('[data-app-version]').first().textContent();
   const awaitVersion=expected=>page.waitForFunction(v=>document.querySelector('[data-app-version]')?.textContent==='v'+v,expected);
@@ -50,7 +53,7 @@ try {
     return Boolean(reg?.active?.state==='activated' && navigator.serviceWorker.controller && !reg.installing && !reg.waiting);
   },null,{timeout:30000});
   await page.goto(scope);
-  await awaitVersion('1.46.0');
+  await awaitVersion(oud.app);
   await page.locator('#form-setup-new').waitFor();
   assert.equal(await page.locator('#update-banner').isVisible(),false);
   const setup=page.locator('#form-setup-new');
@@ -88,9 +91,9 @@ try {
   });
   await page.waitForFunction(async()=>Boolean((await navigator.serviceWorker.getRegistration())?.waiting),null,{timeout:30000});
   await page.locator('#update-btn').waitFor({state:'visible'});
-  assert.equal(await version(),'v1.46.0');
+  assert.equal(await version(),'v'+oud.app);
   await page.locator('#update-btn').click();
-  await awaitVersion('1.47.0');
+  await awaitVersion(nieuw.app);
   await page.locator('#form-unlock').waitFor();
   await page.waitForFunction(async({oldCache,newCache,sibling})=>{
     const keys=await caches.keys();
@@ -103,7 +106,7 @@ try {
     navigator.serviceWorker.addEventListener('message',onMessage);
     navigator.serviceWorker.controller.postMessage({type:'GET_VERSION'});
   }));
-  assert.equal(workerVersion,'1.47.0');
+  assert.equal(workerVersion,nieuw.app);
   const unlock=async()=>{
     await page.locator('#form-unlock [name=password]').fill(password);
     await page.locator('#form-unlock [type=submit]').click();
@@ -114,7 +117,7 @@ try {
 
   await context.setOffline(true);
   await page.reload({waitUntil:'load'});
-  await awaitVersion('1.47.0');await unlock();
+  await awaitVersion(nieuw.app);await unlock();
   assert.deepEqual(await snapshot(),before);
   // Een tweede, niet-overlappend HomeWizard-dagbestand offline importeren.
   const second=['time,import t1,import t2,export t1,export t2',...Array.from({length:25},(_,i)=>new Date(Date.UTC(2026,0,1,i)).toISOString().slice(0,19).replace('T',' ')+','+i+',0,0,0')].join('\n');
@@ -130,7 +133,7 @@ try {
   await page.reload({waitUntil:'load'});await unlock();
   assert.deepEqual(await snapshot(),after);
   assert.deepEqual(errors,[]);
-  console.log('PASS WP9.4 Energie: 1.46.0/Core1.4.0 → 1.47.0/Core1.6.0, updatebanner, echte worker/cache, bestaande kluis, sibling-cache en offline import/herstart');
+  console.log(`PASS Energie: ${oud.app}/Core${oud.core} → ${nieuw.app}/Core${nieuw.core}, updatebanner, echte worker/cache, bestaande kluis, sibling-cache en offline import/herstart`);
 } finally {
   await context?.close();
   await browser?.close();

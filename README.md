@@ -21,8 +21,12 @@ Werkafspraken voor Claude: [`CLAUDE.md`](CLAUDE.md).
 
 ## Stand
 
-Bijgewerkt: 3 december 2026 · gepubliceerd 1.46.0/Core 1.4.0; ontwikkelkandidaat 1.47.0/Core 1.6.0 in [PR #24](https://github.com/Gertjun/Energieverbruik/pull/24). Technisch gevalideerde broncommit `763fa7a6ce7dd86882f13e050bd7cbc7fc065297`: [CI #111](https://github.com/Gertjun/Energieverbruik/actions/runs/47200014530) groen (159/159 Node, 17/17 functionele en 4/4 vergelijkende browserproeven, echte upgrade/offline import, pin/precache). [Portfolio-compatibiliteit #3](https://github.com/Gertjun/PWA-Core/actions/runs/47211374216) geslaagd op dezelfde broncommit. Schema 5, opslagprefix en synchronisatiepad behouden. D1/D3: gedocumenteerde prestatieafwijkingen inclusief beperkingen geaccepteerd; geen universele snelheidsclaim. Fysieke praktijkcontrole na publicatie; geen merge, formele kandidaatacceptatie of publicatie. Zie [fasebewijs](docs/PWA-FASE-5.md).
+Bijgewerkt: 28 december 2026 · gepubliceerd 1.47.0/Core v1.6.0 · kandidaat 1.47.1/Core v1.6.1 (niet gemerged of gepubliceerd).
 
+- **1.47.1** herstelt gegevensverlies als er nog een opslag loopt tijdens een wachtwoordwijziging (D54). Tot 1.47.1 op alle apparaten staat: wijzig het wachtwoord alleen online en houd de app open tot de synchronisatie is geslaagd.
+- **Getest, lokaal:** 169/169 Node-tests, 18/18 browserproeven in Chromium, pin en precache, en een echte upgrade van 1.47.0 naar 1.47.1 met bestaande kluis en offline herstart. De CI-uitslag staat bij de pull request.
+- **Niet getest:** iPhone, iPad, Safari, Windows, passkey en de echte synchronisatie (W45).
+- **1.47.0** is op 3 december gepubliceerd; het bewijs en de geaccepteerde prestatieafwijkingen D1/D3 staan in het [fasebewijs](docs/PWA-FASE-5.md).
 - SolarEdge-automatisering wacht op de API-sleutel (W7/W8); W38 en niet uitgevoerde fysieke controles blijven zichtbaar in de roadmap. Afwijkingen van de gedeelde kern: geen.
 
 ## Wat de app doet
